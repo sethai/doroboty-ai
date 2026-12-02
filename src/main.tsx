@@ -33,7 +33,10 @@ if (posthogToken && posthogHost) {
 // Without both variables PostHog stays off: participants run `npm run dev`
 // with no .env and the prototype makes no external requests.
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, {
+  // Error messages may quote private scenario text; keep the console generic.
+  onCaughtError: () => console.error("Render error: recovery screen shown."),
+}).render(
   <StrictMode>
     <PostHogErrorBoundary>
       <App />

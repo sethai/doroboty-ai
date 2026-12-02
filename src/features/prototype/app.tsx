@@ -19,6 +19,7 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { AppErrorBoundary } from "./error-boundary";
 function AppRoutes() {
   return (
     <Routes>
@@ -163,11 +164,13 @@ function PageviewTracker() {
 }
 export function App() {
   return (
-    <PrototypeProvider>
-      <HashRouter>
-        <PageviewTracker />
-        <AppRoutes />
-      </HashRouter>
-    </PrototypeProvider>
+    <AppErrorBoundary>
+      <PrototypeProvider>
+        <HashRouter>
+          <PageviewTracker />
+          <AppRoutes />
+        </HashRouter>
+      </PrototypeProvider>
+    </AppErrorBoundary>
   );
 }

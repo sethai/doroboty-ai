@@ -1211,3 +1211,39 @@ test("switching offers in-app starts a fresh form and attributes abandonment to 
   );
   expect(abandoned.map((x) => slugById.get(x.publicationId))).toEqual(["ai-product-manager"]);
 });
+
+test("render failure shows recovery screen, keeps the save and recovers on reload", async ({
+  page,
+}) => {
+  const logged: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") logged.push(message.text());
+  });
+  await choose(page, "Prowadzący");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  // Force a render-time failure on the case report (numbers are formatted while rendering).
+  await page.evaluate(() => {
+    Number.prototype.toLocaleString = () => {
+      throw new Error("Prywatny tekst scenariusza");
+    };
+    location.hash = "#/app/case";
+  });
+  const alert = page.getByRole("alert");
+  await expect(alert.getByRole("heading", { name: "Coś poszło nie tak", level: 1 })).toBeVisible();
+  expect(logged.join("\n")).not.toContain("Prywatny tekst scenariusza");
+
+  const download = page.waitForEvent("download");
+  await alert.getByRole("button", { name: "Pobierz kopię zapisu" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("doroboty-zapis-kopia.json");
+  expect(await readFile((await file.path())!, "utf8")).toBe(before);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await alert.getByRole("button", { name: "Odśwież stronę" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Raport na ofertę", exact: true })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+});
