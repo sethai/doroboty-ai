@@ -18,3 +18,17 @@
 ## Validation
 
 `./scripts/verify` on Node 24.22.2 after `npm ci`: formatting, 67-file kit, lint, types, 37 unit tests, packet (120 journeys), build, 37 Chromium journeys including "render failure shows recovery screen". Exit 0. Not checked in this task: the recovery screen in a PostHog-enabled build, and the live Netlify deploy (it updates only after this PR is merged and `main` is deployed).
+
+## Merge and deploy (2026-12-02)
+
+sethai/doroboty-ai#5 merged as `8e4a337`. No GitHub Actions run exists for this repository, so CI did not check it; the local gate above is the only automated check. Deployed `main` at `8e4a337` with Netlify's MCP deploy (build on Netlify): deploy `6b1024b04fb010eaaf0f62a2`. The local working tree also had an uncommitted note in `docs/tasks/posthog-integration.md`; `docs/` is not published.
+
+Live checks on https://doroboty-ai-4axq.netlify.app:
+
+- `/` and `case/baseline.csv` return 200; `BRIEF.md` and `package.json` return 404.
+- The bundle contains the recovery screen, `api_host:"/ingest"` and `capture_pageview:false`; `/ingest/static/array.js` returns 200.
+- In the in-app browser, as Prowadzący, the e2e approach (override `Number.prototype.toLocaleString`, then move from `#/app/settings` to `#/app/case`) showed „Coś poszło nie tak” with all three buttons. The console had only "Render error: recovery screen shown.".
+- All requests went to the site's own host; PostHog traffic used `/ingest/...`, all 200.
+- PostHog (project 347013), last 30 minutes: no `$exception` event and no event property containing the forced error text.
+
+When the persona picker had already opened `#/app/case`, setting the same hash did not re-render and no error appeared. A route change was needed. This may explain the earlier one-off failure of the render-failure journey.
