@@ -1,0 +1,8 @@
+# Persona: employer-brightlabs (Karolina Wiśniewska, pracodawca)
+http://127.0.0.1:3001/#/app?as=employer
+http://127.0.0.1:3001/#/app/oferty
+http://127.0.0.1:3001/#/app/oferty/20000000-0000-4000-8000-000000000001
+http://127.0.0.1:3001/#/app/oferty/nowa
+http://127.0.0.1:3001/#/app/organizacja
+http://127.0.0.1:3001/#/app/kandydaci
+http://127.0.0.1:3001/#/app/kandydaci/application-example

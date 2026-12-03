@@ -1,0 +1,9 @@
+/* Panel & Piksel — base v1.12: globalne style elementów (opcjonalne).
+ * Dołącz na stronach w pełni przeniesionych na system (po tokens.css, przed components.css).
+ * Przy stopniowej migracji w aplikacji z własnym resetem (Tailwind preflight, shadcn) POMIŃ ten plik
+ * i dodaj class="pp-root" do migrowanego kontenera — components.css ma te same reguły w zakresie .pp-root. */
+@layer panel-piksel-base {
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24px var(--font-text); }
+  fieldset { margin: 14px 0 0; padding: 10px 0 0; border: 0; border-top: 2px solid var(--line-soft); }
+  legend { padding: 0; font: 800 14px var(--font-text); }
+}

@@ -1,14 +1,15 @@
 # DoRoboty.ai — AIPH3 prototype
 
-A frontend-only job marketplace for participants to extend and test. Built with React, TypeScript and Vite, using Base UI components. The required visual direction for new and changed screens is the accepted Poster People design system.
+A frontend-only job marketplace for participants to extend and test. Built with React, TypeScript and Vite, using Base UI components. All screens use the Panel & Piksel design system (1.12.0); see [GUI.md](GUI.md).
 
 ## Design system — start here for UI work
 
-Read [project integration instructions](docs/design-system/README.md), [host implementation rules](docs/design-system/IMPLEMENTATION.md) and [application acceptance checklist](docs/design-system/VERIFICATION.md), then [design.md](docs/design-system/agent-kit/design.md), [component API](docs/design-system/agent-kit/components/API.md) and the relevant [human documentation](docs/design-system/agent-kit/reference/index.html). The complete 67-file kit is stored under docs/design-system/agent-kit, including reusable CSS/JS, component states, listing/offer examples, screenshots, Geist Serif with license and illustration. No other chat or global skill is required.
+Read [GUI.md](GUI.md): it points to the Panel & Piksel skill (`panel-piksel-ui`), the system files in
+`src/panel-piksel/` and the migration record in [docs/tasks/panel-piksel-migration.md](docs/tasks/panel-piksel-migration.md).
+The earlier Poster People kit stays in docs/design-system as an immutable reference and is still verified by:
 
 ```sh
 npm run design-system:check
-npm run design-system:dev
 ```
 
 With Node 24, the first command verifies the preserved kit and examples; the second serves a separate local preview at http://127.0.0.1:8952/. No kit installation is needed. The main app uses port 3001 as below.

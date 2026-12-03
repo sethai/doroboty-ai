@@ -1,0 +1,73 @@
+/* Panel & Piksel — settings (#/app/settings), case materials (#/app/case), recovery screen and shell notices.
+ * Layout only, system tokens. */
+.pp-app-page > .panel + .panel {
+  margin-top: 20px;
+}
+.pp-file-button {
+  position: relative;
+}
+.pp-file-button:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.pp-shell-notice {
+  margin: 16px 24px 0;
+}
+
+/* case */
+.pp-case-text {
+  margin: 0;
+  max-width: 70ch;
+}
+.pp-case-download {
+  justify-self: start;
+}
+.pp-case-flag {
+  align-items: flex-start;
+  max-width: 70ch;
+}
+.pp-case-flag input {
+  flex: none;
+  margin-top: 3px;
+}
+.pp-case-status {
+  margin: 0;
+  font-weight: 700;
+}
+.experiment-panel h3 {
+  margin: 8px 0 0;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-case-steps {
+  list-style: decimal;
+  margin: 0;
+  padding-left: 22px;
+  max-width: 70ch;
+}
+.pp-case-steps li {
+  margin: 4px 0;
+}
+.experiment-panel .table-wrap:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Wide report: cells stay on one line and the table scrolls inside its `.table-wrap` frame. */
+.experiment-panel .table th,
+.experiment-panel .table td {
+  white-space: nowrap;
+}
+
+/* recovery screen */
+.pp-recovery {
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+.pp-recovery .pp-actions {
+  justify-content: center;
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .pp-shell-notice {
+    margin: 12px 16px 0;
+  }
+}

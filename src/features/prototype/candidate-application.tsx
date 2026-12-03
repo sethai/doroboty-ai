@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ppButton } from "@/components/pp";
 import { ApplicationRecord } from "./application-record";
 import type { Application } from "./model";
 import { usePrototype } from "./store";
@@ -41,9 +41,10 @@ export function CandidateApplication({ application }: { application: Application
             <div className="record-withdrawal">
               <p>Czy na pewno chcesz wycofać aplikację?</p>
               <div className="record-actions">
-                <Button
+                <button
                   ref={confirmRef}
-                  variant="destructive"
+                  type="button"
+                  className="btn btn-danger"
                   onClick={() => {
                     if (run({ type: "withdraw", applicationId: application.id })) {
                       captureEvent("application_withdrawn", { job_id: application.jobId });
@@ -54,16 +55,17 @@ export function CandidateApplication({ application }: { application: Application
                   }}
                 >
                   Potwierdź wycofanie
-                </Button>
-                <Button
-                  variant="outline"
+                </button>
+                <button
+                  type="button"
+                  className={ppButton({ variant: "secondary" })}
                   onClick={() => {
                     focusAfter.current = "trigger";
                     setConfirming(false);
                   }}
                 >
                   Anuluj
-                </Button>
+                </button>
               </div>
             </div>
           ) : (
@@ -72,16 +74,17 @@ export function CandidateApplication({ application }: { application: Application
                 To kopia aplikacji z momentu wysłania. Późniejsze zmiany profilu jej nie zmieniają.
               </p>
               <div className="record-actions">
-                <Button
+                <button
                   ref={triggerRef}
-                  variant="outline"
+                  type="button"
+                  className={ppButton({ variant: "secondary" })}
                   onClick={() => {
                     focusAfter.current = "confirm";
                     setConfirming(true);
                   }}
                 >
                   Wycofaj aplikację
-                </Button>
+                </button>
               </div>
             </div>
           )

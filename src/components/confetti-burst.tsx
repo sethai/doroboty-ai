@@ -10,7 +10,8 @@ const particles = Array.from({ length: 30 }, (_, index) => {
     x: Math.cos(direction) * distance,
     y: -65 - Math.sin(direction) * distance,
     rotation: (index % 2 ? -1 : 1) * (180 + ((index * 47) % 360)),
-    color: ["var(--gui-color-1)", "var(--gui-color-3)", "var(--gui-text)"][index % 3],
+    // Panel & Piksel: square pixels in palette colours (design.md §6.25, ppCelebrate-like feedback).
+    color: ["var(--highlight)", "var(--action)", "var(--featured)"][index % 3],
   };
 });
 

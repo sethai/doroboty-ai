@@ -1,0 +1,79 @@
+/* Panel & Piksel — workspace shell (`.app-shell`, design.md §6.25) and overview (#/app). Layout only. */
+.pp-app-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 0;
+}
+.pp-app-brand .logo {
+  font-size: 12px;
+}
+.pp-app-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 12px;
+}
+/* The sticky nav is one viewport tall; the column's own left frame continues the divider on long pages. */
+.pp-app-shell {
+  background: var(--surface);
+}
+.pp-app-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: -2px;
+  background: var(--paper);
+  border-left: var(--frame);
+}
+.pp-app-column > .app-main {
+  flex: 1;
+}
+/* Migrated screens fill the content area with the system background. */
+.app-main:has(> div > .pp-root) {
+  background: var(--paper);
+}
+.pp-app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 24px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--surface);
+  border-bottom: var(--frame);
+}
+.pp-app-topbar a {
+  font-weight: 700;
+  color: var(--link);
+}
+
+/* overview */
+.pp-app-page .stats {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  /* One column: the nav bar keeps its height, the content takes the rest of the viewport. */
+  .pp-app-shell {
+    grid-template-rows: auto 1fr;
+  }
+  .pp-app-column {
+    margin-left: 0;
+    border-left: 0;
+  }
+  .pp-app-brand {
+    padding: 0;
+  }
+  /* Collapsed menu on narrow screens: brand row and toggle only, as before the migration. */
+  .app-nav:not(.is-open) .app-nav-head {
+    display: none;
+  }
+  .app-nav.is-open .app-nav-head {
+    padding-top: 8px;
+  }
+  .pp-app-topbar {
+    padding: 0 16px;
+  }
+}

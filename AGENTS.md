@@ -24,18 +24,30 @@ FEATURES.md describes current behavior, not a roadmap. Update it in the same cha
 
 ## Required design system
 
-For every new or changed screen, use [Poster People project instructions](docs/design-system/README.md). Read that guide, [design.md](docs/design-system/agent-kit/design.md), [component API](docs/design-system/agent-kit/components/API.md), and the relevant [human reference](docs/design-system/agent-kit/reference/components.md) before choosing styles or layout. Read the [host implementation rules](docs/design-system/IMPLEMENTATION.md) and [application acceptance checklist](docs/design-system/VERIFICATION.md) as required companions. [GUI.md](GUI.md) is the short entry point. This is the required visual direction; the previous theme guidance has been removed.
+Every screen uses **Panel & Piksel 1.12.0** (skill `panel-piksel-ui`). [GUI.md](GUI.md) is the short entry point;
+the migration record with the screen map, cascade decisions, collisions and per-screen evidence is
+[docs/tasks/panel-piksel-migration.md](docs/tasks/panel-piksel-migration.md).
 
-Use the complete local kit in docs/design-system/agent-kit as the source for typography, colors, radii, anatomy, responsive composition and states. Adapt it to this project's React/TypeScript/Vite and existing Base UI primitives. Keep the `render` API, hash routes, domain data and persistent local flows. Do not import the example controllers, fixtures, body reset or string renderer into product React code. Current application styles are implementation to adapt within the active task scope, not another approved visual target. Installing documentation does not itself convert the running UI.
+- System files: `src/panel-piksel/` (fonts, tokens, base, components, icons, Tailwind v4 adapter), byte-identical to
+  the skill and excluded from Prettier. Never edit them; missing components or icons are candidates (design.md §0.5).
+- Screens compose system classes (`.panel`, `.card`, `.field`, `.btn`, `.tabs`, `.timeline`, `.badge-status`, …).
+  Screen CSS lives in `src/app/pp-*.css`: layout only, system tokens, no new colours, shadows or radii.
+- Behaviour stays in React (design.md §9.5): Base UI keeps dialogs, tabs and list boxes; state is expressed through
+  the contract attributes (`aria-pressed`, `aria-current`, `aria-selected`, `aria-expanded`, `data-*`).
+- Keep analytics/experiment elements (`useVisibleOnce` targets) and test hook classes listed in the migration record.
+- Checks: `python3 scripts/pp-check.py check|render [--persona ID] [--split-system] …` wraps the skill's
+  `check_screen.py` / `render_check.py` for the running dev server (routes in `docs/pp-trasy*.txt`, baseline in
+  `docs/pp-baseline.json`), plus desktop/mobile, keyboard and error-state checks and ./scripts/verify.
 
-Run `npm run design-system:dev` for the reference catalog/listing/offer (port 8952) and `npm run design-system:check` for integrity and example checks. No extra package installation is needed for the kit. Use local bundled Geist Serif/illustration assets; no remote runtime dependencies. Keep the kit immutable and implement product changes in src/ and the host token layer. Follow the guide's desktop/mobile, long-content, keyboard/state and integration checks; the reference's verification report does not verify a new screen.
+The Poster People kit in docs/design-system remains immutable as a historical reference and illustration source and
+is still verified by `npm run design-system:check`; it is not a visual target any more.
 
 ## Standards
 
 - Code, comments and authored engineering documentation are English; end-user UI and canonical AIPH source wording are Polish.
 - Use npm, Node.js 24 and package-lock.json. No second package manager.
 - Features belong in src/features; src/components/ui contains shared Base UI primitives.
-- For UI changes follow GUI.md and docs/design-system/README.md; use the accepted Poster People design system with the existing Base UI components and render composition API. Do not restore the removed theme guides or require global design skills.
+- For UI changes follow GUI.md and the Panel & Piksel skill; keep Base UI for behaviour (dialogs, tabs, list boxes) and system classes for appearance. Do not restore Poster People styles or the removed theme guides.
 - Use React Router hash routes.
 - Never log private free text or introduce secrets into the frontend.
 

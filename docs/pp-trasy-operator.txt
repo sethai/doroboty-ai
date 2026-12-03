@@ -1,0 +1,2 @@
+# Persona: operator (Prowadzący)
+http://127.0.0.1:3001/#/app/case

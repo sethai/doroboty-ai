@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from "react";
-import { BackLink } from "@/components/back-link";
+import { Link } from "react-router";
+import { Icon, toneIcon } from "@/components/pp";
+import { stageStatusTone } from "@/features/applications/presentation";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
@@ -55,22 +57,34 @@ export function ApplicationRecord({
   const title = candidate ? application.jobTitle : application.candidateName;
   const context = candidate ? application.candidateName : application.jobTitle;
   const submitted = history[0];
+  const tone = stageStatusTone[application.stage];
+  // Panel & Piksel record (design.md §6.25): breadcrumbs, status badge, tabs with panels, `ol.timeline`.
+  // Test/analytics hooks kept: `.recruiting-record`, `.record-meta`, `.record-stage` (focus target), tab roles.
   return (
-    <article className="recruiting-record">
-      <header className="recruiting-header">
-        <nav aria-label="Ścieżka nawigacji" className="record-breadcrumb">
-          <BackLink to={candidate ? "/app/aplikacje" : "/app/kandydaci"}>
-            {candidate ? "Moje aplikacje" : "Kandydaci"}
-          </BackLink>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{title}</span>
+    <article className="pp-root pp-app-page recruiting-record">
+      <header className="pp-record-head">
+        <nav aria-label="Ścieżka nawigacji">
+          <ol className="breadcrumbs">
+            <li>
+              <Link to={candidate ? "/app/aplikacje" : "/app/kandydaci"}>
+                {candidate ? "Moje aplikacje" : "Kandydaci"}
+              </Link>
+            </li>
+            <li aria-current="page">{title}</li>
+          </ol>
         </nav>
-        <h1>{title}</h1>
-        <div className="record-meta">
+        <h1 className="pp-h1">{title}</h1>
+        <div className="record-meta pp-record-meta">
           <span>
             {context} · {companyName}
           </span>
-          <span className="record-stage" tabIndex={-1} ref={statusRef}>
+          <span
+            className="badge badge-status record-stage"
+            data-status={tone}
+            tabIndex={-1}
+            ref={statusRef}
+          >
+            <Icon name={toneIcon[tone]} />
             {stageLabels[application.stage]}
           </span>
           <MatchScore score={application.score} />
@@ -82,7 +96,7 @@ export function ApplicationRecord({
           )}
         </div>
       </header>
-      <div className="recruiting-layout">
+      <div className="pp-record-layout">
         <RecordSheet
           label={candidate ? "Twoja wysłana aplikacja" : "Materiały kandydata"}
           lead={
@@ -122,8 +136,8 @@ export function ApplicationRecord({
         >
           {children}
         </RecordSheet>
-        <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
-          <section aria-labelledby="process-heading">
+        <aside className="pp-record-margin" aria-label="Historia i podsumowanie">
+          <section className="panel" aria-labelledby="process-heading">
             <h2 id="process-heading">Historia procesu</h2>
             <ProcessTimeline
               items={history.map((event, index) => ({
@@ -131,10 +145,11 @@ export function ApplicationRecord({
                 title: stageLabels[event.stage],
                 dateTime: event.at,
                 content: event.note || undefined,
+                stopped: event.stage === "rejected" || event.stage === "withdrawn",
               }))}
             />
           </section>
-          <section className="record-summary" aria-labelledby="summary-heading">
+          <section className="panel" aria-labelledby="summary-heading">
             <h2 id="summary-heading">Podsumowanie</h2>
             <p>{application.summary}</p>
           </section>

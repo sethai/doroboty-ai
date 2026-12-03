@@ -1,136 +1,31 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "../../tokens.css";
-@import "./workspace.css";
-@import "./poster-people.css";
-@import "./marketplace.css";
-@import "./records.css";
-@import "./application.css";
-@import "./interactions.css";
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-ui: var(--font-interface);
-  --font-mono: var(--font-code);
-  --font-heading: var(--font-display);
-  --text-xs: var(--gui-text-xxs);
-  --text-xs--line-height: var(--gui-leading-xxs);
-  --text-xs--letter-spacing: var(--gui-tracking-xl);
-  --text-sm: var(--gui-text-xs);
-  --text-sm--line-height: var(--gui-leading-xs);
-  --text-sm--letter-spacing: var(--gui-tracking-l);
-  --text-base: var(--gui-text-s);
-  --text-base--line-height: var(--gui-leading-s);
-  --text-base--letter-spacing: var(--gui-tracking-l);
-  --text-lg: var(--gui-text-m);
-  --text-lg--line-height: var(--gui-leading-m);
-  --text-lg--letter-spacing: var(--gui-tracking-m);
-  --text-xl: var(--gui-text-l);
-  --text-xl--line-height: var(--gui-leading-l);
-  --text-xl--letter-spacing: var(--gui-tracking-s);
-  --text-2xl: var(--gui-text-l);
-  --text-2xl--line-height: var(--gui-leading-l);
-  --text-2xl--letter-spacing: var(--gui-tracking-s);
-  --text-3xl: var(--gui-text-xl);
-  --text-3xl--line-height: var(--gui-leading-xl);
-  --text-3xl--letter-spacing: var(--gui-tracking-s);
-  --text-4xl: var(--gui-text-xl);
-  --text-4xl--line-height: var(--gui-leading-xl);
-  --text-4xl--letter-spacing: var(--gui-tracking-s);
-  --text-5xl: var(--gui-text-xxl);
-  --text-5xl--line-height: var(--gui-leading-xxl);
-  --text-5xl--letter-spacing: var(--gui-tracking-xs);
-  --text-6xl: var(--gui-text-xxl);
-  --text-6xl--line-height: var(--gui-leading-xxl);
-  --text-6xl--letter-spacing: var(--gui-tracking-xs);
-  --text-7xl: var(--gui-text-xxl);
-  --text-7xl--line-height: var(--gui-leading-xxl);
-  --text-7xl--letter-spacing: var(--gui-tracking-xs);
-  --shadow-sm: var(--gui-shadow-s);
-  --shadow-md: var(--gui-shadow-m);
-  --shadow-lg: var(--gui-shadow-l);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: var(--gui-radius-xs);
-  --radius-md: var(--gui-radius-s);
-  --radius-lg: var(--gui-radius-m);
-  --radius-xl: var(--gui-radius-l);
-  --radius-2xl: var(--gui-radius-xl);
-  --radius-3xl: var(--gui-radius-xl);
-  --radius-4xl: var(--gui-radius-xl);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-    font-variation-settings:
-      "STYL" 0,
-      "ital" 0;
-    text-wrap: pretty;
-  }
-  html {
-    @apply font-sans;
-    scroll-behavior: smooth;
-  }
-
-  ::selection {
-    background: var(--gui-color-1-transparent);
-    color: var(--gui-text);
-  }
-
-  svg {
-    stroke-width: var(--icon-stroke-width);
-  }
-
-  [data-slot="dialog-portal"],
-  [data-slot="alert-dialog-portal"] {
-    font-family: var(--gui-font-ui);
-    font-variation-settings:
-      "STYL" 0,
-      "ital" 0;
-  }
-}
-
-@font-face {
-  font-family: "Geist Serif";
-  src: url("../../docs/design-system/agent-kit/assets/fonts/GeistSerif-Regular.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-:root {
-  --font-timeless: "Timeless Grotesk", sans-serif;
-}
+/* Panel & Piksel 1.12.0 — the whole app runs on the system (design.md §9.4). Cascade order:
+ * Tailwind preflight < system base < system components < Tailwind utilities; screen CSS stays unlayered.
+ * System files in src/panel-piksel/ are copied unchanged from the panel-piksel-ui skill — never edit them.
+ * Migration notes: docs/tasks/panel-piksel-migration.md. */
+@layer panel-piksel-legacy, theme, base, panel-piksel-base, panel-piksel, components, utilities;
+@import "tailwindcss" source("../");
+@import "../panel-piksel/fonts.css";
+@import "../panel-piksel/tokens.css";
+@import "../panel-piksel/base.css";
+@import "../panel-piksel/components.css";
+@import "../panel-piksel/icons.css";
+@import "../panel-piksel/tokens.tailwind-v4.css";
+/* Screens: layout-only styles on system tokens (unlayered, after the system). */
+@import "./pp-base.css";
+@import "./pp-jobs.css";
+@import "./pp-home.css";
+@import "./pp-offer.css";
+@import "./pp-company.css";
+@import "./pp-content.css";
+@import "./pp-shell.css";
+@import "./pp-app.css";
+@import "./pp-profile.css";
+@import "./pp-records.css";
+@import "./pp-apply.css";
+@import "./pp-record.css";
+@import "./pp-employer.css";
+@import "./pp-settings.css";
+/* Tailwind v4 ships `container` and `table` utilities (utilities layer) that would override the system
+ * `.container` / `.table`; the app never uses them, so they are not generated. */
+@source not inline("container");
+@source not inline("table");

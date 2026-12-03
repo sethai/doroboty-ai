@@ -1,0 +1,7 @@
+# Persona: candidate-anna (Anna Kowalska, kandydatka)
+http://127.0.0.1:3001/#/app
+http://127.0.0.1:3001/#/app/profil
+http://127.0.0.1:3001/#/app/profil/podglad
+http://127.0.0.1:3001/#/app/zapisane
+http://127.0.0.1:3001/#/app/aplikacje
+http://127.0.0.1:3001/#/aplikuj/ai-product-manager

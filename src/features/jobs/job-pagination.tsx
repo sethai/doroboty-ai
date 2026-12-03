@@ -1,9 +1,9 @@
 import { Link } from "react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/pp";
 import { jobListingHref, paginationNumbers, type paginateJobs } from "@/features/jobs/pagination";
 import type { JobFilters } from "@/features/jobs/types";
 
+/** Panel & Piksel `.pagination` (design.md §6.10); disabled ends use `aria-disabled`. */
 export function JobPagination({
   pagination,
   filters,
@@ -14,69 +14,59 @@ export function JobPagination({
   const { page, totalPages, total, start, end } = pagination;
   if (!total) return null;
   return (
-    <div className="pp-pagination">
+    <div className="pp-jobs-pages">
       <p className="pp-page-summary" data-job-page-summary>
         Oferty {start}–{end} z {total}
       </p>
       {totalPages > 1 && (
-        <nav aria-label="Strony ofert" className="flex items-center gap-[var(--gui-space-xs)]">
-          {page > 1 ? (
-            <Link
-              rel="prev"
-              to={jobListingHref(filters, page - 1)}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              <ChevronLeft aria-hidden="true" /> Poprzednia
-            </Link>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              <ChevronLeft aria-hidden="true" /> Poprzednia
-            </Button>
-          )}
-          <span className="text-sm sm:hidden">
-            <span className="sr-only">Strona </span>
-            {page} / {totalPages}
-          </span>
-          <div className="hidden items-center gap-[var(--gui-space-xxs)] sm:flex">
+        <nav aria-label="Strony ofert">
+          <ul className="pagination">
+            <li>
+              {page > 1 ? (
+                <Link rel="prev" to={jobListingHref(filters, page - 1)}>
+                  <Icon name="chevron-left" className="icon-sm" /> Poprzednia
+                </Link>
+              ) : (
+                <span aria-disabled="true">
+                  <Icon name="chevron-left" className="icon-sm" /> Poprzednia
+                </span>
+              )}
+            </li>
+            <li className="pp-page-compact">
+              <span className="gap">
+                <span className="sr-only">Strona </span>
+                {page} / {totalPages}
+              </span>
+            </li>
             {paginationNumbers(page, totalPages).map((number, index) =>
               number === "ellipsis" ? (
-                <span
-                  key={`ellipsis-${index}`}
-                  className="px-[var(--gui-space-xs)] text-muted-foreground"
-                  aria-hidden="true"
-                >
-                  …
-                </span>
+                <li key={`ellipsis-${index}`} className="pp-page-number" aria-hidden="true">
+                  <span className="gap">…</span>
+                </li>
               ) : (
-                <Link
-                  key={number}
-                  to={jobListingHref(filters, number)}
-                  aria-label={`Strona ${number}`}
-                  aria-current={page === number ? "page" : undefined}
-                  className={buttonVariants({
-                    variant: page === number ? "default" : "ghost",
-                    className: "pp-page-button",
-                    size: "icon-sm",
-                  })}
-                >
-                  {number}
-                </Link>
+                <li key={number} className="pp-page-number">
+                  <Link
+                    to={jobListingHref(filters, number)}
+                    aria-label={`Strona ${number}`}
+                    aria-current={page === number ? "page" : undefined}
+                  >
+                    {number}
+                  </Link>
+                </li>
               ),
             )}
-          </div>
-          {page < totalPages ? (
-            <Link
-              rel="next"
-              to={jobListingHref(filters, page + 1)}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Następna <ChevronRight aria-hidden="true" />
-            </Link>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              Następna <ChevronRight aria-hidden="true" />
-            </Button>
-          )}
+            <li>
+              {page < totalPages ? (
+                <Link rel="next" to={jobListingHref(filters, page + 1)}>
+                  Następna <Icon name="chevron-right" className="icon-sm" />
+                </Link>
+              ) : (
+                <span aria-disabled="true">
+                  Następna <Icon name="chevron-right" className="icon-sm" />
+                </span>
+              )}
+            </li>
+          </ul>
         </nav>
       )}
     </div>

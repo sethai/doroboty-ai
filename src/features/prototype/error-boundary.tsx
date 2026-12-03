@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { ppButton } from "@/components/pp";
 import { downloadText } from "./settings";
 import { STORAGE_KEY } from "./storage";
 
@@ -20,34 +20,42 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { faile
   render() {
     if (!this.state.failed) return this.props.children;
     const raw = readRawSave();
+    // Panel & Piksel recovery screen (screen recipe „Ekran awarii”, K14): `.empty` + actions; copy unchanged.
     return (
-      <main id="main" className="prototype-section">
-        <div role="alert">
-          <h1>Coś poszło nie tak</h1>
-          <p className="my-5">
-            Ta strona nie mogła się wyświetlić. Twój scenariusz zapisany w tej przeglądarce nie
-            został zmieniony. Odśwież stronę albo wróć na stronę główną. Jeśli błąd się powtarza,
-            pobierz kopię zapisu i przekaż ją prowadzącemu.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={() => window.location.reload()}>Odśwież stronę</Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                window.location.hash = "#/";
-                window.location.reload();
-              }}
-            >
-              Wróć na stronę główną
-            </Button>
-            {raw && (
-              <Button
-                variant="outline"
-                onClick={() => downloadText("doroboty-zapis-kopia.json", raw)}
+      <main id="main" className="pp-root pp-page pp-recovery">
+        <div className="container">
+          <div role="alert" className="empty">
+            <span className="sprite sprite-xl s-shield" aria-hidden="true" />
+            <h1 className="pp-h1">Coś poszło nie tak</h1>
+            <p>
+              Ta strona nie mogła się wyświetlić. Twój scenariusz zapisany w tej przeglądarce nie
+              został zmieniony. Odśwież stronę albo wróć na stronę główną. Jeśli błąd się powtarza,
+              pobierz kopię zapisu i przekaż ją prowadzącemu.
+            </p>
+            <div className="pp-actions">
+              <button type="button" className={ppButton()} onClick={() => window.location.reload()}>
+                Odśwież stronę
+              </button>
+              <button
+                type="button"
+                className={ppButton({ variant: "secondary" })}
+                onClick={() => {
+                  window.location.hash = "#/";
+                  window.location.reload();
+                }}
               >
-                Pobierz kopię zapisu
-              </Button>
-            )}
+                Wróć na stronę główną
+              </button>
+              {raw && (
+                <button
+                  type="button"
+                  className={ppButton({ variant: "secondary" })}
+                  onClick={() => downloadText("doroboty-zapis-kopia.json", raw)}
+                >
+                  Pobierz kopię zapisu
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </main>

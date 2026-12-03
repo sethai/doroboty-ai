@@ -1,7 +1,6 @@
-import { Textarea } from "@/components/ui/textarea";
 import { SCOPE_CARD_EMPTY_TEXT, scopeCardFields, type ScopeCard } from "./model";
 
-/** Read-only scope card. Empty fields stay visible with an explicit absence text. */
+/** Read-only scope card as Panel & Piksel `dl.desc`; empty fields stay visible as `dd[data-empty]` with text. */
 export function ScopeCardFacts({
   card,
   id = "scope-card",
@@ -10,9 +9,9 @@ export function ScopeCardFacts({
   id?: string;
 }) {
   return (
-    <section className="scope-card" aria-labelledby={`${id}-title`}>
+    <section className="pp-scope" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>Mój zakres</h3>
-      <dl className="scope-card-facts">
+      <dl className="desc">
         {scopeCardFields.map((field) => {
           const value = card?.[field.key].trim() ?? "";
           return (
@@ -27,7 +26,7 @@ export function ScopeCardFacts({
   );
 }
 
-/** Editable scope card fields shared by the profile and the application form. All optional. */
+/** Editable scope card fields (`.field` + `.field-hint`) shared by the profile and the application form. */
 export function ScopeCardEditor({
   value,
   onChange,
@@ -40,16 +39,13 @@ export function ScopeCardEditor({
   disabled?: boolean;
 }) {
   return (
-    <div className="scope-card-editor">
+    <div className="pp-fields">
       {scopeCardFields.map((field) => {
         const id = `${idPrefix}-${field.key}`;
         return (
           <div className="field" key={field.key}>
             <label htmlFor={id}>{field.label} (opcjonalnie)</label>
-            <p className="scope-card-hint" id={`${id}-hint`}>
-              {field.hint}
-            </p>
-            <Textarea
+            <textarea
               id={id}
               disabled={disabled}
               rows={3}
@@ -58,6 +54,9 @@ export function ScopeCardEditor({
               value={value[field.key]}
               onChange={(event) => onChange({ ...value, [field.key]: event.target.value })}
             />
+            <p className="field-hint" id={`${id}-hint`}>
+              {field.hint}
+            </p>
           </div>
         );
       })}

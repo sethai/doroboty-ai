@@ -43,15 +43,14 @@ export function applicationStageLabel(stage: string) {
   return applicationStageLabels[stage as keyof typeof applicationStageLabels] ?? "Zmiana etapu";
 }
 
-export function applicationStatusClass(status: string) {
-  if (status === "hired" || status === "continued") {
-    return "bg-[var(--gui-success-transparent)] text-[var(--gui-text)]";
-  }
-  if (status === "rejected" || status === "withdrawn") {
-    return "bg-[var(--gui-error-transparent)] text-[var(--gui-text)]";
-  }
-  if (status === "interview") {
-    return "bg-[var(--gui-color-1-transparent)] text-[var(--gui-text)]";
-  }
-  return "bg-secondary text-secondary-foreground";
-}
+/** Panel & Piksel `.badge-status` tone for a process stage (colour is never the only signal: icon + label). */
+export const stageStatusTone: Record<string, "info" | "success" | "error" | "neutral"> = {
+  submitted: "info",
+  reviewed: "info",
+  interview_invited: "info",
+  first_conversation_held: "info",
+  continued: "info",
+  rejected: "error",
+  withdrawn: "neutral",
+  hired: "success",
+};

@@ -1,0 +1,226 @@
+/* Panel & Piksel — job list screen (#/oferty) and the shared job card.
+ * Layout and small adjustments only, with system tokens (design.md §9.4: screen styles outside layers,
+ * no new colours or shadows). Components come from src/panel-piksel/components.css. */
+
+/* ---------- search: frame-coloured shadow, so it is not a second loud element (§0.6a) ---------- */
+.pp-jobs .search-main {
+  box-shadow: var(--depth-md);
+}
+.pp-jobs .pp-intro-grid {
+  margin-bottom: 28px;
+}
+.pp-jobs-query {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding-left: 12px;
+}
+.pp-jobs-query > .icon {
+  color: var(--ink-3);
+}
+.pp-jobs .search-main.has-select button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- category filter: button group with counts ---------- */
+.pp-jobs-categories {
+  display: flex;
+  margin-top: 20px;
+}
+.pp-jobs-categories button {
+  gap: 8px;
+}
+.pp-jobs-categories small {
+  font: 400 13px var(--font-text);
+  color: var(--ink-3);
+}
+.pp-jobs-categories [aria-pressed="true"] small {
+  color: inherit;
+}
+.pp-jobs-categories .count {
+  padding: 4px 5px 3px;
+}
+.pp-jobs-categories [aria-pressed="true"] .count {
+  background: var(--on-ink);
+  color: var(--ink);
+}
+
+/* ---------- board: filters + results (DOM order kept: filters first) ---------- */
+.pp-jobs-board {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+.pp-filters .panel-head {
+  margin-bottom: 4px;
+}
+.pp-jobs-results-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pp-jobs-results-title h2 {
+  margin: 0;
+  font: 900 24px/32px var(--font-text);
+  letter-spacing: -0.6px;
+}
+.pp-jobs-view {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pp-jobs-sort {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.pp-jobs-active {
+  align-items: center;
+  margin: 0 0 16px;
+}
+.pp-jobs .empty h3 {
+  margin: 0;
+  font: 900 24px/32px var(--font-text);
+  letter-spacing: -0.6px;
+}
+
+/* ---------- job card (also rendered inside .pp-root lists on other screens) ---------- */
+.pp-logo {
+  --av: var(--surface);
+  overflow: hidden;
+  color: var(--ink);
+}
+.pp-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.pp-job-card .card-head h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.pp-job-card .card-head h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pp-job-card .card-sub a {
+  color: var(--link);
+}
+.pp-separator {
+  margin: 0 6px;
+  color: var(--ink-3);
+}
+.pp-job-card .card-meta .icon {
+  color: var(--ink-3);
+}
+.pp-job-card .card-foot .btn .icon {
+  width: 12px;
+  height: 12px;
+}
+.pp-job-age {
+  font: 10px/16px var(--font-pixel);
+  letter-spacing: 1px;
+}
+.pp-save {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* ---------- pagination ---------- */
+.pp-jobs-pages {
+  margin-top: 20px;
+}
+.pp-page-summary {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.pp-jobs-pages .pagination a,
+.pp-jobs-pages .pagination span {
+  gap: 6px;
+  display: inline-flex;
+}
+.pp-page-compact {
+  display: none;
+}
+
+/* ---------- map ---------- */
+.pp-jobs-map .map-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pp-jobs-map .map-legend h2 {
+  margin: 0 0 8px;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-jobs-map .map-legend p {
+  margin: 0 0 12px;
+}
+.pp-jobs-map-count {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.pp-jobs-map-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  list-style: none;
+  border-top: 2px dashed var(--line-soft);
+}
+.pp-jobs-map-list a {
+  color: var(--link);
+}
+@media (min-width: 901px) {
+  .pp-jobs-map {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.7fr);
+    align-items: start;
+  }
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 850px) {
+  /* filters move into the drawer (ResponsivePanel): the trigger sits above the results */
+  .pp-jobs-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .pp-page-compact {
+    display: list-item;
+  }
+  .pp-page-number {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .pp-jobs .search-main {
+    flex-wrap: wrap;
+  }
+  .pp-jobs-query {
+    flex-basis: 100%;
+  }
+  .pp-jobs .search-main .select {
+    flex: 1;
+    border-left: 0;
+    border-top: var(--frame);
+  }
+  .pp-jobs .search-main.has-select button {
+    border-top: var(--frame);
+  }
+  .pp-job-card {
+    flex-direction: column;
+  }
+  .pp-job-card .card-foot {
+    flex-wrap: wrap;
+  }
+}

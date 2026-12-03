@@ -1,0 +1,44 @@
+/* Panel & Piksel — company profile (#/firmy/:slug), screen recipe §7. Layout only, system tokens. */
+.pp-company {
+  display: flow-root;
+}
+.pp-company-head {
+  margin-top: 24px;
+}
+/* Type scale `h1` (design.md §3.2). */
+.pp-company-title {
+  margin: 0;
+  font: 900 24px/32px var(--font-text);
+  letter-spacing: -0.6px;
+}
+.pp-company-summary {
+  margin: 8px 0 0;
+  font-size: 18px;
+  line-height: 26px;
+}
+.pp-company-description {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+}
+.pp-company .desc > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.pp-company .desc dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pp-company-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 700;
+  color: var(--link);
+}
+@media (max-width: 600px) {
+  .pp-company-head .card {
+    flex-direction: column;
+  }
+}

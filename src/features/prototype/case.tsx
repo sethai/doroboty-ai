@@ -1,6 +1,5 @@
 import { useId } from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Icon, ppButton } from "@/components/pp";
 import {
   jobVariant,
   metricsCsv,
@@ -9,7 +8,6 @@ import {
   type PublicationMetrics,
 } from "./experiment";
 import { downloadText } from "./settings";
-import { PageTitle } from "./shell";
 import { usePrototype } from "./store";
 
 const dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" });
@@ -50,30 +48,38 @@ const reportColumns: {
   { key: "nAbandonedForms", label: "Porzucone formularze" },
 ];
 
+/** Count and percentage columns: pixel numbers aligned right (design.md §3.3, `.table .num`). */
+const numeric = (key: keyof PublicationMetrics) =>
+  key !== "title" && key !== "period" && key !== "scopeCardVariant";
+
 export function CasePage() {
+  // Panel & Piksel operator page: content panels, experiment switch (checkbox), report tables in `.table-wrap`.
   return (
-    <>
-      <PageTitle>Materiały case study</PageTitle>
-      <section className="prototype-panel prototype-form">
-        <h2>Etap początkowy</h2>
-        <p>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>Materiały case study</h1>
+      </div>
+      <section className="panel pp-form" aria-labelledby="case-baseline-title">
+        <h2 id="case-baseline-title">Etap początkowy</h2>
+        <p className="pp-case-text">
           Zespół chce zwiększyć liczbę ukończonych aplikacji. Sprawdź, gdzie użytkownicy rezygnują i
           co dzieje się po wysłaniu zgłoszenia.
         </p>
-        <p>
+        <p className="pp-case-text">
           Dane historyczne są osobnym materiałem dydaktycznym. Twoje działania w prototypie nie
           zmieniają tych wyników.
         </p>
         <a
-          className="text-[var(--gui-link)] underline"
+          className={ppButton({ variant: "secondary", className: "pp-case-download" })}
           href={`${import.meta.env.BASE_URL}case/baseline.csv`}
           download
         >
+          <Icon name="download" />
           Pobierz dane etapu początkowego
         </a>
       </section>
       <ExperimentPanel />
-    </>
+    </div>
   );
 }
 
@@ -83,26 +89,24 @@ function ExperimentPanel() {
   const enabled = Boolean(state.experiment?.e1Enabled);
   const rows = publicationMetrics(state, events);
   return (
-    <section
-      className="prototype-panel prototype-form experiment-panel mt-6"
-      aria-labelledby="experiment-title"
-    >
+    <section className="panel pp-form experiment-panel" aria-labelledby="experiment-title">
       <h2 id="experiment-title">Eksperyment E1: karta „Mój zakres”</h2>
-      <p>
+      <p className="pp-case-text">
         Każda oferta opublikowana przy włączonym eksperymencie dostaje na stałe wariant{" "}
         <strong>control</strong> (pracodawca nie widzi karty) albo <strong>scope_card</strong>{" "}
         (pracodawca widzi kartę). Kandydaci we wszystkich ofertach widzą ten sam formularz. Oferty
         opublikowane wcześniej mają wariant „brak” i są okresem bazowym.
       </p>
-      <p className="scope-card-intro">
+      <p className="pp-form-intro">
         To symulacja w przeglądarce na fikcyjnych personach: pokazuje przydział, zdarzenia i raport,
         ale nie mierzy prawdziwych decyzji rekruterów.
       </p>
-      <label className="experiment-flag">
-        <Checkbox
+      <label className="checkbox pp-case-flag">
+        <input
+          type="checkbox"
           checked={enabled}
           aria-labelledby={flagId}
-          onCheckedChange={(checked) => run({ type: "experiment_flag", enabled: checked })}
+          onChange={(e) => run({ type: "experiment_flag", enabled: e.target.checked })}
         />
         <span id={flagId}>
           Eksperyment włączony: nowe oferty dostają wariant, a pracodawcy w wariancie scope_card
@@ -110,12 +114,12 @@ function ExperimentPanel() {
           danych.
         </span>
       </label>
-      <p role="status" className="experiment-status">
+      <p role="status" className="pp-case-status">
         Stan: {enabled ? "włączony" : "wyłączony"}. Zapisane zdarzenia: {events.length}.
       </p>
 
       <h3>Jak przeprowadzić test</h3>
-      <ol className="experiment-steps">
+      <ol className="pp-case-steps">
         <li>Włącz eksperyment powyżej.</li>
         <li>
           Jako pracodawca opublikuj co najmniej dwie nowe oferty i sprawdź poniżej, jaki wariant
@@ -131,12 +135,12 @@ function ExperimentPanel() {
 
       <h3 id="experiment-jobs-title">Oferty i przydział wariantu</h3>
       <div
-        className="experiment-table-scroll"
+        className="table-wrap"
         role="region"
         aria-labelledby="experiment-jobs-title"
         tabIndex={0}
       >
-        <table className="experiment-table">
+        <table className="table">
           <thead>
             <tr>
               <th scope="col">Oferta</th>
@@ -161,21 +165,25 @@ function ExperimentPanel() {
       </div>
 
       <h3 id="experiment-report-title">Raport na ofertę</h3>
-      <p className="scope-card-intro">
+      <p className="pp-form-intro">
         Główna miara: „% kontynuujemy” — odsetek pierwszych rozmów zakończonych decyzją „Kolejny
         etap”. Zaproszenie to etap „Zaproszenie na rozmowę”, wstrzymanie to „W przeglądzie”.
       </p>
       <div
-        className="experiment-table-scroll"
+        className="table-wrap"
         role="region"
         aria-labelledby="experiment-report-title"
         tabIndex={0}
       >
-        <table className="experiment-table">
+        <table className="table">
           <thead>
             <tr>
               {reportColumns.map((column) => (
-                <th scope="col" key={column.key}>
+                <th
+                  scope="col"
+                  key={column.key}
+                  className={numeric(column.key) ? "num" : undefined}
+                >
                   {column.label}
                 </th>
               ))}
@@ -185,7 +193,7 @@ function ExperimentPanel() {
             {rows.map((row) => (
               <tr key={row.publicationId}>
                 {reportColumns.map((column) => (
-                  <td key={column.key}>
+                  <td key={column.key} className={numeric(column.key) ? "num" : undefined}>
                     {column.format
                       ? column.format(row)
                       : column.key === "scopeCardVariant"
@@ -198,22 +206,23 @@ function ExperimentPanel() {
           </tbody>
         </table>
       </div>
-      <div className="scope-card-actions">
-        <Button
+      <div className="pp-form-actions">
+        <button
           type="button"
+          className={ppButton()}
           onClick={() => downloadText("e1-raport-ofert.csv", metricsCsv(rows), "text/csv")}
         >
           Pobierz raport (CSV)
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
-          variant="outline"
+          className={ppButton({ variant: "secondary" })}
           onClick={() =>
             downloadText("e1-zdarzenia.json", JSON.stringify(events, null, 2), "application/json")
           }
         >
           Pobierz zdarzenia (JSON)
-        </Button>
+        </button>
       </div>
     </section>
   );

@@ -1,0 +1,129 @@
+/* Panel & Piksel — application record (#/app/aplikacje/:id, #/app/kandydaci/:id). Layout only, system tokens.
+ * Hook classes kept for tests/analytics: .recruiting-record, .record-meta, .record-stage, .record-actions,
+ * .process-timeline. */
+.pp-record-head .breadcrumbs {
+  margin: 0 0 12px;
+}
+.pp-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 10px 0 20px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.record-stage:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.pp-record-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
+}
+.pp-record-margin {
+  display: grid;
+  gap: 20px;
+}
+.pp-record-margin h2 {
+  margin: 0 0 12px;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-record-margin p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+/* sheet: lead (scope card), tabs, reading panel, recruiter note, footer actions */
+.record-sheet {
+  display: grid;
+  gap: 16px;
+}
+.record-lead {
+  padding-bottom: 16px;
+  border-bottom: 2px dashed var(--line-soft);
+}
+.record-reading h3,
+.record-section h3 {
+  margin: 0 0 8px;
+  font: 800 18px/24px var(--font-text);
+}
+.record-reading {
+  padding-top: 16px;
+}
+.record-reading p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.record-reading:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.record-section {
+  padding-top: 16px;
+  border-top: 2px dashed var(--line-soft);
+}
+.record-section .field-hint {
+  margin: 0 0 8px;
+}
+.record-footer {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--line-soft);
+}
+.record-footer p {
+  margin: 0;
+}
+.record-caption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-3);
+}
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.record-withdrawal {
+  display: grid;
+  gap: 12px;
+}
+
+/* CV preview */
+.pp-cv-preview-actions {
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: var(--frame);
+}
+.pp-cv-context {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.pp-cv-preview .doc-preview-body {
+  padding: 0;
+}
+.pp-cv-preview iframe {
+  height: 480px;
+}
+.record-reading .pp-cv-text {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .pp-record-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .pp-cv-preview iframe {
+    height: 360px;
+  }
+}

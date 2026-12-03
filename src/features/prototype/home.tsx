@@ -1,11 +1,8 @@
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Icon, ppButton } from "@/components/pp";
 import { JobCard } from "@/features/jobs/job-card";
 import { usePrototype } from "./store";
 import { publishedJobs } from "./model";
-import { cn } from "@/lib/utils";
 
 import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
 
@@ -27,92 +24,74 @@ const categories = [
   },
 ] as const;
 
+/** Panel & Piksel homepage (screen recipe §1); the framed illustration is the one loud element. */
 export default function HomePage() {
   const { state } = usePrototype();
   const latestJobs = publishedJobs(state).slice(0, 4);
 
   return (
-    <>
-      <section className="home-intro bg-muted/25 shadow-[var(--gui-divider-bottom-shadow)]">
-        <div className="mx-auto grid max-w-[1360px] gap-12 px-5 py-16 lg:grid-cols-[1.3fr_0.7fr] lg:px-8 lg:py-24">
+    <div className="pp-root pp-home">
+      <section className="pp-intro">
+        <div className="container pp-intro-grid">
           <div>
-            <Badge variant="secondary" className="px-3 py-1 text-xs">
-              Dobra robota. Z AI w środku.
-            </Badge>
-            <h1 className="mt-6 max-w-4xl text-5xl leading-[var(--gui-leading-xxl)] font-semibold tracking-[var(--gui-tracking-xs)] sm:text-6xl lg:text-7xl">
-              Praca dla ludzi, którzy dowożą z AI.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            <p className="pp-eyebrow">Dobra robota. Z AI w środku.</p>
+            <h1 className="pp-display">Praca dla ludzi, którzy dowożą z AI.</h1>
+            <p className="pp-lead">
               Wyselekcjonowane role, w których AI jest częścią odpowiedzialności, decyzji i wyniku
               pracy — nie dopiskiem w employer brandingu.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/oferty" className={buttonVariants({ size: "lg" })}>
-                Zobacz oferty <ArrowRight />
+            <div className="pp-actions">
+              <Link to="/oferty" className={ppButton()}>
+                Zobacz oferty <Icon name="arrow-right" className="icon-sm" />
               </Link>
-              <Link
-                to="/metodologia"
-                className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
-              >
+              <Link to="/metodologia" className={ppButton({ variant: "secondary" })}>
                 Jak wybieramy role
               </Link>
             </div>
           </div>
-          <img className="people-art" src={peopleArt} alt="Dwie osoby pracujące razem z laptopem" />
+          <figure className="panel pp-art">
+            <img src={peopleArt} alt="Dwie osoby pracujące razem z laptopem" />
+          </figure>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1360px] px-5 py-16 lg:px-8 lg:py-20">
-        <p className="text-xs font-medium tracking-[var(--gui-tracking-xl)] text-muted-foreground">
-          Trzy sposoby pracy z AI
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-[var(--gui-tracking-s)] sm:text-4xl">
-          Build. Apply. Lead.
-        </h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
+      <section className="container section">
+        <p className="pp-eyebrow">Trzy sposoby pracy z AI</p>
+        <div className="section-title">
+          <h2>Build. Apply. Lead.</h2>
+        </div>
+        <div className="pp-home-ways">
           {categories.map((category, index) => (
-            <article key={category.slug} className="prototype-panel">
-              <span className="text-xs font-medium text-muted-foreground">0{index + 1}</span>
-              <h3 className="mt-3 text-xl font-semibold">{category.label}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {category.description}
-              </p>
-              <Link
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--gui-link)] hover:underline"
-                to={`/oferty?category=${category.slug}`}
-              >
-                Przeglądaj role <ArrowRight className="size-4" />
+            <article key={category.slug} className="panel">
+              <header className="panel-head">
+                <h3>{category.label}</h3>
+                <span className="count">0{index + 1}</span>
+              </header>
+              <p className="pp-home-way">{category.description}</p>
+              <Link className="panel-more" to={`/oferty?category=${category.slug}`}>
+                Przeglądaj role <Icon name="arrow-right" className="icon-sm" />
               </Link>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="bg-muted/25 shadow-[var(--gui-divider-top-shadow)]">
-        <div className="mx-auto max-w-[1360px] px-5 py-16 lg:px-8 lg:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="text-xs font-medium tracking-[var(--gui-tracking-xl)] text-muted-foreground">
-                Aktualne role
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[var(--gui-tracking-s)] sm:text-4xl">
-                Najnowsze oferty
-              </h2>
-            </div>
-            <Link
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--gui-link)] hover:underline"
-              to="/oferty"
-            >
-              Wszystkie oferty <ArrowRight className="size-4" />
-            </Link>
+      <section className="container section">
+        <div className="section-title">
+          <div>
+            <p className="pp-eyebrow">Aktualne role</p>
+            <h2>Najnowsze oferty</h2>
           </div>
-          <div className="mt-8 pp-job-list">
-            {latestJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
-          </div>
+          <Link className={ppButton({ variant: "secondary" })} to="/oferty">
+            Wszystkie oferty <Icon name="arrow-right" className="icon-sm" />
+          </Link>
+        </div>
+        <div className="stack">
+          {latestJobs.map((job) => (
+            <JobCard key={job.id} job={job} />
+          ))}
         </div>
       </section>
-    </>
+    </div>
   );
 }
