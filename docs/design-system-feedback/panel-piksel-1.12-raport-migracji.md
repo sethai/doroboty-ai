@@ -83,6 +83,12 @@ samo ostrzeżenie. **Propozycja:** nie ostrzegać, gdy formularz ma `novalidate`
 | S9  | Preflight Tailwinda daje `hr { border-top-width: 1px }` (WARN na każdej stronie); `.nav-sep` ma własne 2 px.                                                                                                                                                                                         | W §9.4: `hr` w `base.css`/`.pp-root` z `border-top: var(--frame)` albo pomijanie reguł preflightu w `check_screen`.               |
 | S10 | `.drawer .panel-filters h2 { display: none }` ukrywa nagłówek panelu filtrów w szufladzie — przy migracji ukrywa istniejący tekst („Po Twojemu”).                                                                                                                                                    | Zapis w §6.17, że nagłówek jest zastępowany tytułem szuflady.                                                                     |
 
+Uzupełnienie (2026-12-03, po zgłoszeniu z przeglądarki 2000 px): `.section { margin: 40px 0 }` jest w
+`components.css` po `.container { margin: 0 auto }`, więc element z obiema klasami (`class="container section"`)
+traci środkowanie — przy szerokości większej niż 1216 px treść przykleja się do lewej. Obejście: `section.section >
+div.container`. **Propozycja:** `.section { margin-block: 40px; }` (nie nadpisuje marginesów poziomych) albo zapis w §6.11,
+że `.section` i `.container` stoją na osobnych elementach.
+
 ## 3. Kandydaci (§0.5)
 
 | #   | Kandydat                                                                     | Ekran                            | Szkic                                                                                               |

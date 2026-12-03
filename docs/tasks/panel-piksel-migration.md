@@ -482,6 +482,14 @@ checks). JS assets (`list-controls.js`, `ui-controls.js`, `table-sort.js`, `char
 - `scripts/pp-check.py --split-system` writes its host sheet to `.pp-check/` (git/Prettier-ignored): Vite served a
   stale copy from `node_modules/`.
 
+### Fix after review: homepage sections off-centre on wide screens
+
+`class="container section"` on the homepage sections: `.section { margin: 40px 0 }` (later in components.css)
+overrode `.container { margin: 0 auto }`, so above 1216 px the sections stuck to the left. Now
+`section.section > div.container`; measured at 2000/1280/390 px the section containers match the intro and the job
+list (392–1608 px at 2000). No other element combines `.container` with a margin-setting class. Reported to the
+system owner (S11 note in the 1.12 report).
+
 ### Final evidence (2026-12-03)
 
 - `check_screen` (split system) on all 26 routes vs. baseline: 0 remaining errors, 227–229 fixed per route; new

@@ -55,41 +55,45 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="container section">
-        <p className="pp-eyebrow">Trzy sposoby pracy z AI</p>
-        <div className="section-title">
-          <h2>Build. Apply. Lead.</h2>
-        </div>
-        <div className="pp-home-ways">
-          {categories.map((category, index) => (
-            <article key={category.slug} className="panel">
-              <header className="panel-head">
-                <h3>{category.label}</h3>
-                <span className="count">0{index + 1}</span>
-              </header>
-              <p className="pp-home-way">{category.description}</p>
-              <Link className="panel-more" to={`/oferty?category=${category.slug}`}>
-                Przeglądaj role <Icon name="arrow-right" className="icon-sm" />
-              </Link>
-            </article>
-          ))}
+      <section className="section">
+        <div className="container">
+          <p className="pp-eyebrow">Trzy sposoby pracy z AI</p>
+          <div className="section-title">
+            <h2>Build. Apply. Lead.</h2>
+          </div>
+          <div className="pp-home-ways">
+            {categories.map((category, index) => (
+              <article key={category.slug} className="panel">
+                <header className="panel-head">
+                  <h3>{category.label}</h3>
+                  <span className="count">0{index + 1}</span>
+                </header>
+                <p className="pp-home-way">{category.description}</p>
+                <Link className="panel-more" to={`/oferty?category=${category.slug}`}>
+                  Przeglądaj role <Icon name="arrow-right" className="icon-sm" />
+                </Link>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="container section">
-        <div className="section-title">
-          <div>
-            <p className="pp-eyebrow">Aktualne role</p>
-            <h2>Najnowsze oferty</h2>
+      <section className="section">
+        <div className="container">
+          <div className="section-title">
+            <div>
+              <p className="pp-eyebrow">Aktualne role</p>
+              <h2>Najnowsze oferty</h2>
+            </div>
+            <Link className={ppButton({ variant: "secondary" })} to="/oferty">
+              Wszystkie oferty <Icon name="arrow-right" className="icon-sm" />
+            </Link>
           </div>
-          <Link className={ppButton({ variant: "secondary" })} to="/oferty">
-            Wszystkie oferty <Icon name="arrow-right" className="icon-sm" />
-          </Link>
-        </div>
-        <div className="stack">
-          {latestJobs.map((job) => (
-            <JobCard key={job.id} job={job} />
-          ))}
+          <div className="stack">
+            {latestJobs.map((job) => (
+              <JobCard key={job.id} job={job} />
+            ))}
+          </div>
         </div>
       </section>
     </div>
