@@ -6,7 +6,7 @@ Record the published commit, address, date, person and result (for example in th
 
 ## Steps (UI wording is Polish)
 
-1. **Address.** Open the published address over `https://`. The home page loads with the illustration and Geist Serif headings; the browser shows no certificate warning.
+1. **Address.** Open the published address over `https://`. The home page loads with the illustration in a framed panel and the Panel & Piksel look (Archivo text, pixel numbers, ink frames); the browser shows no certificate warning.
 2. **Deep link.** Open `<address>/#/oferty/ai-product-manager` directly in a new tab. The offer page appears (no host 404).
 3. **Candidate journey.** Go to `#/auth/sign-in`, choose „Wejdź jako Anna Kowalska”, open the offer, click apply, fill both answers, tick the approval and send. The application list shows the new application.
 4. **Persistence.** Reload the page. The application is still listed.

@@ -89,6 +89,12 @@ traci środkowanie — przy szerokości większej niż 1216 px treść przykleja
 div.container`. **Propozycja:** `.section { margin-block: 40px; }` (nie nadpisuje marginesów poziomych) albo zapis w §6.11,
 że `.section` i `.container` stoją na osobnych elementach.
 
+Uzupełnienie S12 (2026-12-03, przejście eksperymentu E1): w `aside.app-nav` bieżąca pozycja pod kursorem znika —
+`.app-nav nav a:hover { background: var(--paper) }` ma wyższą specyficzność niż `.app-nav nav [aria-current="page"]`
+(tło `--ink`, tekst `--on-ink`), więc tło i tekst mają ten sam kolor. Obejście w aplikacji:
+`.app-nav nav [aria-current="page"]:hover { background: var(--ink); color: var(--on-ink); }`.
+**Propozycja:** `.app-nav nav a:not([aria-current="page"]):hover` albo osobna reguła hover dla bieżącej pozycji.
+
 ## 3. Kandydaci (§0.5)
 
 | #   | Kandydat                                                                     | Ekran                            | Szkic                                                                                               |

@@ -490,6 +490,18 @@ overrode `.container { margin: 0 auto }`, so above 1216 px the sections stuck to
 list (392–1608 px at 2000). No other element combines `.container` with a margin-setting class. Reported to the
 system owner (S11 note in the 1.12 report).
 
+### E1 walkthrough on the built app and nav hover fix
+
+- The instructor guide (`docs/instructor/e1-weryfikacja-prototypu.md`, steps 1–6 and the checklist) was run as a
+  scripted browser walkthrough on `npm run build` + `vite preview` (no PostHog key in the bundle): 33/33 checks,
+  twice — flag and assignment (Z1), card only in `scope_card` on list and record (Z2), skip (Z3), card text
+  identical (Z4), fixed summary (Z5), full event path with `publicationId`/`variant`, impressions only for
+  `scope_card` on list and detail (Z6), report rows for both arms and the baseline (Z7), CSV/JSON downloads,
+  profile card reuse, draft keeps the card, snapshot, 390 px without horizontal scroll, kill switch, no page errors,
+  no external requests. Product analytics calls (`captureEvent` names, pageviews, PostHog init) match `main`.
+- Found on the way: the current item of `aside.app-nav` became paper-on-paper under the pointer (system
+  `.app-nav nav a:hover` outranks `[aria-current="page"]`). Workaround in `pp-app.css`; reported as S12.
+
 ### Final evidence (2026-12-03)
 
 - `check_screen` (split system) on all 26 routes vs. baseline: 0 remaining errors, 227–229 fixed per route; new

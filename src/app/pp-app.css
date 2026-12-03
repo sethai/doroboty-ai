@@ -77,3 +77,10 @@
     padding: 0 16px;
   }
 }
+
+/* System bug workaround (components.css: `.app-nav nav a:hover` outranks `[aria-current="page"]`): the current
+ * item turned paper-on-paper under the pointer, hiding its label. Keep the selected colours on hover. */
+.app-nav nav [aria-current="page"]:hover {
+  background: var(--ink);
+  color: var(--on-ink);
+}
