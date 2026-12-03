@@ -1,6 +1,6 @@
 # Migrate the prototype UI to Panel & Piksel 1.12.0
 
-Status: **done** — plan approved by the owner 2026-12-02; all screens migrated and legacy styles removed 2026-12-03 (branch `redesign`, not committed). Report for the system owner: `docs/design-system-feedback/panel-piksel-1.12-raport-migracji.md`.
+Status: **released** — plan approved by the owner 2026-12-02; all screens migrated and legacy styles removed 2026-12-03; merged to `main` (sethai/doroboty-ai#7, `ca6ad91`) and published 2026-12-03. Report for the system owner: `docs/design-system-feedback/panel-piksel-1.12-raport-migracji.md`.
 
 ## Intent
 
@@ -501,6 +501,24 @@ system owner (S11 note in the 1.12 report).
   no external requests. Product analytics calls (`captureEvent` names, pageviews, PostHog init) match `main`.
 - Found on the way: the current item of `aside.app-nav` became paper-on-paper under the pointer (system
   `.app-nav nav a:hover` outranks `[aria-current="page"]`). Workaround in `pp-app.css`; reported as S12.
+
+### Release (2026-12-03)
+
+- Merge: sethai/doroboty-ai#7 (`redesign` → `main`, merge commit `ca6ad91`); no CI on the repository, all checks run
+  locally before the merge (`./scripts/verify`, skill checks, E1 walkthrough).
+- Deploy: local `main` at `ca6ad91` uploaded with the Netlify MCP deploy (build on Netlify with `netlify.toml` and the
+  PostHog variables set in Netlify). Deploy `6b1162758135dc582936a99c`, context production, published 12:37 UTC at
+  https://doroboty-ai-4axq.netlify.app. Previous published deploy: `6b1024b04fb010eaaf0f62a2`.
+- HTTP checks: `/`, `case/baseline.csv` and the CV PDF 200; `package.json`, `src/main.tsx`, `.env.development.local`
+  and `docs/tasks/…` 404; hashed assets `public,max-age=31536000,immutable`; the bundle carries the PostHog token.
+- Post-release smoke test (`docs/release-smoke-test.md`) in the in-app browser: deep link
+  `#/oferty/ai-product-manager` opened with the Panel & Piksel look (Archivo and Press Start 2P loaded); Anna
+  Kowalska sent an application, still listed after a reload; Karolina Wiśniewska saw it under „Kandydaci” and saved
+  „W przeglądzie” (focus on the stage, history updated); every request went to the site's own host (PostHog through
+  `/ingest`, all 200); no console errors. The browser held only the start scenario before the test; the scenario was
+  reset afterwards (6 jobs, 1 example application, 0 E1 events).
+- Not run on the published address: the full E1 walkthrough (run on the identical local build), screen reader,
+  physical phones.
 
 ### Final evidence (2026-12-03)
 
