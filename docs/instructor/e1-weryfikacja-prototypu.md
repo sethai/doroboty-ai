@@ -4,7 +4,7 @@ Instrukcja pokazuje, jak uruchomić prototyp, przeprowadzić eksperyment E1 i sp
 
 > **Materiał prowadzącego.** Plik leży w `docs/instructor/` i nie trafia do paczki uczestnika (`npm run package:participant` kopiuje tylko listę plików z `scripts/package-participant.mjs`). Nie udostępniaj go uczestnikom razem z historią repozytorium.
 
-Stan opisany w tym dokumencie: gałąź `main` od commita `8e4a337` (2 grudnia 2026). Kroki z sekcji 4 sprawdzono ręcznie w interfejsie tej wersji. Jeśli prototyp się zmieni, sprawdź nazwy przycisków na ekranie.
+Stan opisany w tym dokumencie: gałąź `main` od commita `8e4a337` (2 grudnia 2026). Po zmianie wyglądu na design system Panel & Piksel (gałąź `redesign`, 3 grudnia 2026) kroki 1–6 z sekcji 4 i checklistę z sekcji 5 przeprowadzono ponownie w zbudowanej wersji: nazwy przycisków, komunikaty, raport i zdarzenia są bez zmian. Zmienił się tylko wygląd. Jeśli prototyp się zmieni, sprawdź nazwy przycisków na ekranie.
 
 ## Spis treści
 

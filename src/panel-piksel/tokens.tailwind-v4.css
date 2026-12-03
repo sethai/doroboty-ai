@@ -1,0 +1,50 @@
+/* Panel & Piksel — adapter Tailwind CSS v4 (v1.12)
+ *
+ * Mapuje tokeny systemu na przestrzenie nazw motywu Tailwinda z przedrostkiem „pp-”, NIE nadpisując nazw hosta
+ * (shadcn: --border, --ring, --chart-1…5; Tailwind: --font-sans, --shadow-sm/md/lg). Powstają klasy np.:
+ *   bg-pp-paper, bg-pp-surface, text-pp-ink, text-pp-ink-3, border-pp-line, bg-pp-action, text-pp-on-action,
+ *   shadow-pp-sm / shadow-pp-md / shadow-pp-lg (twarde cienie 2/4/6 px), font-pp-text, font-pp-pixel, rounded-pp (0).
+ * Komponenty systemu (.btn, .panel, .card…) używaj nadal jako klas — Tailwind służy do układu i drobnych odstępów.
+ *
+ * Główny plik CSS aplikacji (np. src/index.css), w tej kolejności:
+ *   @layer panel-piksel-legacy, theme, base, panel-piksel-base, panel-piksel, components, utilities;
+ *   @import "tailwindcss";
+ *   @import "./panel-piksel/fonts.css";
+ *   @import "./panel-piksel/tokens.css";
+ *   @import "./panel-piksel/base.css";          (pomiń przy stopniowej migracji — wtedy class="pp-root" na kontenerze)
+ *   @import "./panel-piksel/components.css";
+ *   @import "./panel-piksel/icons.css";
+ *   @import "./panel-piksel/tokens.tailwind-v4.css";
+ * Pierwsza linia ustala kolejność warstw: preflight Tailwinda < style systemu < klasy narzędziowe (np. mt-6 na .panel działa).
+ * Opis i tabela kolizji: design.md §9.4. Nie przetestowano automatycznie na każdej wersji Tailwinda — sprawdź build hosta.
+ */
+@theme inline {
+  --color-pp-paper: var(--paper);
+  --color-pp-surface: var(--surface);
+  --color-pp-ink: var(--ink);
+  --color-pp-ink-2: var(--ink-2);
+  --color-pp-ink-3: var(--ink-3);
+  --color-pp-on-ink: var(--on-ink);
+  --color-pp-line: var(--line);
+  --color-pp-line-soft: var(--line-soft);
+  --color-pp-action: var(--action);
+  --color-pp-on-action: var(--on-action);
+  --color-pp-highlight: var(--highlight);
+  --color-pp-on-light: var(--on-light);
+  --color-pp-link: var(--link);
+  --color-pp-focus: var(--focus);
+  --color-pp-danger: var(--danger);
+  --color-pp-chip: var(--chip);
+  --color-pp-mint: var(--mint);
+  --color-pp-status-info: var(--status-info);
+  --color-pp-status-success: var(--status-success);
+  --color-pp-status-warning: var(--status-warning);
+  --color-pp-status-error: var(--status-error);
+  --font-pp-text: var(--font-text);
+  --font-pp-pixel: var(--font-pixel);
+  --shadow-pp-sm: var(--depth-sm);
+  --shadow-pp-md: var(--depth-md);
+  --shadow-pp-lg: var(--depth-lg);
+  --radius-pp: 0;
+  --ease-pp-steps: var(--ease-steps);
+}

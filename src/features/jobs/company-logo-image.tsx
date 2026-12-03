@@ -21,7 +21,6 @@ export function CompanyLogoImage({
       width={dimension}
       height={dimension}
       sizes={`${dimension}px`}
-      className="size-full object-contain p-[var(--gui-space-xxs)]"
       onError={() => setFailedSrc(src)}
     />
   );

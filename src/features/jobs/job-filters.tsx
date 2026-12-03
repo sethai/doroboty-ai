@@ -1,5 +1,7 @@
 import type { JobFilters } from "./types";
 import { contractLabels, functionLabels, remoteLabels, seniorityLabels } from "./presentation";
+
+/** Panel & Piksel `.panel-filters` (design.md §6.7). State lives in the URL (§9.5 official mode). */
 export function JobFiltersForm({
   filters,
   onChange,
@@ -10,10 +12,10 @@ export function JobFiltersForm({
   onReset: () => void;
 }) {
   return (
-    <div className="pp-filter-panel">
-      <div className="pp-filter-heading">
+    <div className="panel-filters pp-filters">
+      <div className="panel-head">
         <h2>Po Twojemu</h2>
-        <button className="pp-text-button" onClick={onReset}>
+        <button type="button" className="chip-clear" onClick={onReset}>
           Wyczyść
         </button>
       </div>
@@ -25,10 +27,10 @@ export function JobFiltersForm({
           ["function", "Funkcja", functionLabels],
         ] as const
       ).map(([key, label, options]) => (
-        <fieldset className="pp-filter-group" key={key}>
+        <fieldset key={key}>
           <legend>{label}</legend>
           {Object.entries(options).map(([value, text]) => (
-            <label key={value}>
+            <label className="checkbox" key={value}>
               <input
                 type="checkbox"
                 checked={filters[key] === value}

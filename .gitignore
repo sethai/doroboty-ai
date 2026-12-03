@@ -10,3 +10,6 @@ artifacts/
 npm-debug.log*
 .netlify/
 !.env.example
+
+# Panel & Piksel check helper output (scripts/pp-check.py --split-system)
+.pp-check/

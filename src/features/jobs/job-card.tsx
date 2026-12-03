@@ -1,64 +1,67 @@
 import { Link } from "react-router";
-import { ArrowUpRight, Bookmark, MapPin, Monitor } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Icon, ppButton } from "@/components/pp";
 import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
 import { categoryLabels, functionLabels, remoteLabels, seniorityLabels } from "./presentation";
 import { CompanyLogo } from "./company-logo";
 import { SalaryFact } from "./salary-fact";
+
+/** Panel & Piksel `.card` (design.md §6.6, screen recipe §3). Render inside a `.pp-root` container. */
 export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }) {
   const { run } = usePrototype();
   return (
-    <article className="pp-job-card">
+    <article className="card pp-job-card">
       <CompanyLogo company={job.company} />
-      <div className="pp-job-main">
-        <div className="pp-job-topline">
-          <Link className="pp-job-company" to={`/firmy/${job.company.slug}`}>
-            {job.company.name}
-          </Link>
-          <span className="pp-separator">/</span>
-          <span className="pp-job-category">{categoryLabels[job.category]}</span>
-        </div>
-        <h3 className="pp-job-title">
-          <Link to={`/oferty/${job.slug}`}>{job.title}</Link>
-        </h3>
-        <div className="pp-job-facts">
-          <span>
-            <MapPin className="pp-icon" />
-            {job.locations.join(" / ")}
-          </span>
-          <span>
-            <Monitor className="pp-icon" />
-            {remoteLabels[job.remoteStatus]}
-          </span>
-          <span>{seniorityLabels[job.seniority]}</span>
-        </div>
-        <div className="pp-job-tags">
-          <span>{functionLabels[job.function]}</span>
-        </div>
-      </div>
-      <div className="pp-job-side">
-        <div className="pp-job-side-top">
-          <span className="pp-job-age">
-            {new Intl.DateTimeFormat("pl-PL").format(new Date(job.publishedAt))}
-          </span>
+      <div className="card-body">
+        <div className="card-head">
+          <h3 className="pp-job-title">
+            <Link to={`/oferty/${job.slug}`}>{job.title}</Link>
+          </h3>
           {saved !== undefined && (
-            <Button
-              className="pp-save-button"
-              variant="ghost"
-              size="icon-sm"
+            <button
+              type="button"
+              className={ppButton({ variant: "secondary", compact: true, className: "pp-save" })}
               aria-label={`Zapisz ofertę: ${job.title}`}
               aria-pressed={saved}
               onClick={() => run({ type: "toggle_saved", jobId: job.id })}
             >
-              <Bookmark className="pp-icon" />
-            </Button>
+              <Icon name="bookmark" />
+            </button>
           )}
         </div>
+        <p className="card-sub">
+          <Link className="pp-job-company" to={`/firmy/${job.company.slug}`}>
+            {job.company.name}
+          </Link>
+          <span className="pp-separator">/</span>
+          <span>{categoryLabels[job.category]}</span>
+        </p>
         <SalaryFact job={job} />
-        <Link className="pp-detail-button" to={`/oferty/${job.slug}`}>
-          Zobacz rolę <ArrowUpRight className="pp-icon" />
-        </Link>
+        <ul className="card-meta">
+          <li>
+            <Icon name="pin" className="icon-sm" />
+            {job.locations.join(" / ")}
+          </li>
+          <li>
+            <Icon name="monitor" className="icon-sm" />
+            {remoteLabels[job.remoteStatus]}
+          </li>
+          <li>{seniorityLabels[job.seniority]}</li>
+        </ul>
+        <div className="chips">
+          <span className="chip">{functionLabels[job.function]}</span>
+        </div>
+        <div className="card-foot">
+          <span className="pp-job-age">
+            {new Intl.DateTimeFormat("pl-PL").format(new Date(job.publishedAt))}
+          </span>
+          <Link
+            className={ppButton({ variant: "secondary", compact: true })}
+            to={`/oferty/${job.slug}`}
+          >
+            Zobacz rolę <Icon name="arrow-right" />
+          </Link>
+        </div>
       </div>
     </article>
   );

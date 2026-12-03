@@ -1,0 +1,46 @@
+/* Panel & Piksel — saved offers (#/app/zapisane) and application lists (#/app/aplikacje, #/app/kandydaci).
+ * Layout only, system tokens. */
+.pp-page-notice {
+  margin-bottom: 16px;
+}
+.pp-search-field {
+  max-width: 480px;
+  margin-bottom: 20px;
+}
+.pp-record-card .card-head h2 {
+  margin: 0;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-record-card .card-head h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.pp-record-card .card-head h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pp-record-card .badge-status {
+  margin-top: 2px;
+}
+/* E1 scope card lines (host element kept for the visibility measurement), on system type. */
+.pp-record-card .application-scope-lines {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--line-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.pp-record-card .application-scope-lines p {
+  margin: 0 0 4px;
+}
+.pp-record-summary {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+@media (max-width: 600px) {
+  .pp-record-card .card-head {
+    flex-wrap: wrap;
+  }
+}

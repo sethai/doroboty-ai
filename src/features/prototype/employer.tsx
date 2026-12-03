@@ -1,9 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Icon, StatusBadge, ppButton } from "@/components/pp";
 import { FormSelect } from "@/components/ui/form-select";
 import {
   categoryLabels,
@@ -14,56 +11,54 @@ import {
 } from "@/features/jobs/presentation";
 import { currentPerson, jobSchema } from "./model";
 import { usePrototype } from "./store";
-import { Field } from "./workspace";
-import { Empty, NotFound, PageTitle } from "./shell";
+import { NotFound } from "./shell";
 import { captureEvent } from "./analytics";
 
 export function EmployerJobs() {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const jobs = state.jobs.filter((x) => x.companyId === person.companyId);
+  // Panel & Piksel own-items list (screen recipe §10): one `.card` per job with a status badge.
   return (
-    <>
-      <PageTitle
-        action={
-          <Link to="/app/oferty/nowa" className={buttonVariants()}>
-            Dodaj ofertę
-          </Link>
-        }
-      >
-        Moje oferty
-      </PageTitle>
-      <div className="space-y-4">
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>Moje oferty</h1>
+        <Link to="/app/oferty/nowa" className={ppButton()}>
+          Dodaj ofertę
+        </Link>
+      </div>
+      <div className="stack">
         {jobs.length ? (
           jobs.map((job) => (
-            <article key={job.id} className="prototype-panel">
-              <div className="flex flex-wrap justify-between gap-4">
-                <div>
+            <article key={job.id} className="card pp-record-card">
+              <div className="card-body">
+                <div className="card-head">
+                  <h2>
+                    <Link to={`/app/oferty/${job.id}`}>{job.title}</Link>
+                  </h2>
                   <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`/app/oferty/${job.id}`}
+                    to={`/oferty/${job.slug}`}
+                    className={ppButton({ variant: "secondary", compact: true })}
                   >
-                    {job.title}
+                    Zobacz ofertę
                   </Link>
-                  <p className="mt-3 text-muted-foreground">
-                    {state.applications.filter((x) => x.jobId === job.id).length} aplikacji ·{" "}
-                    {job.publicationStatus === "published" ? "Opublikowana" : "Szkic"}
-                  </p>
                 </div>
-                <Link
-                  to={`/oferty/${job.slug}`}
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Zobacz ofertę
-                </Link>
+                <p className="card-sub pp-employer-job-meta">
+                  {state.applications.filter((x) => x.jobId === job.id).length} aplikacji ·{" "}
+                  <StatusBadge tone={job.publicationStatus === "published" ? "success" : "neutral"}>
+                    {job.publicationStatus === "published" ? "Opublikowana" : "Szkic"}
+                  </StatusBadge>
+                </p>
               </div>
             </article>
           ))
         ) : (
-          <Empty>Nie masz jeszcze ofert. Dodaj pierwszą ofertę.</Empty>
+          <div className="empty">
+            <p>Nie masz jeszcze ofert. Dodaj pierwszą ofertę.</p>
+          </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 export function EmployerJobEditor() {
@@ -145,12 +140,17 @@ export function EmployerJobEditor() {
       navigate("/app/oferty");
     }
   }
+  // Panel & Piksel form (screen recipe §8); `name` attributes, Zod validation and approval flow unchanged.
   return (
-    <>
-      <PageTitle>{existing ? "Edytuj ofertę" : "Nowa oferta"}</PageTitle>
-      <form className="prototype-form" onSubmit={publish}>
-        <Field label="Nazwa stanowiska">
-          <Input
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>{existing ? "Edytuj ofertę" : "Nowa oferta"}</h1>
+      </div>
+      <form className="panel pp-form" onSubmit={publish}>
+        <div className="field">
+          <label htmlFor="job-title">Nazwa stanowiska</label>
+          <input
+            id="job-title"
             required
             maxLength={200}
             value={title}
@@ -159,9 +159,11 @@ export function EmployerJobEditor() {
               setApproved(false);
             }}
           />
-        </Field>
-        <Field label="Brief — kogo szukasz i do jakiego zadania?">
-          <Textarea
+        </div>
+        <div className="field">
+          <label htmlFor="job-brief">Brief — kogo szukasz i do jakiego zadania?</label>
+          <textarea
+            id="job-brief"
             maxLength={12000}
             value={source}
             onChange={(e) => {
@@ -170,11 +172,11 @@ export function EmployerJobEditor() {
               setApproved(false);
             }}
           />
-        </Field>
-        <div>
-          <Button
+        </div>
+        <div className="pp-form-actions">
+          <button
             type="button"
-            variant="outline"
+            className={ppButton({ variant: "secondary" })}
             disabled={source.trim().length < 20 || title.trim().length < 3}
             onClick={() => {
               setGenerated(
@@ -184,16 +186,15 @@ export function EmployerJobEditor() {
             }}
           >
             Przygotuj opis z AI
-          </Button>
+          </button>
         </div>
         {generated && (
-          <section className="prototype-panel">
-            <h2 className="mb-4">Propozycja opisu</h2>
-            <p className="whitespace-pre-wrap">{generated}</p>
-            <Button
+          <section className="callout pp-proposal">
+            <h2>Propozycja opisu</h2>
+            <p>{generated}</p>
+            <button
               type="button"
-              variant="outline"
-              className="mt-5"
+              className={ppButton({ variant: "secondary" })}
               onClick={() => {
                 setDescription(generated);
                 if (!summary) setSummary(source.slice(0, 180));
@@ -201,11 +202,13 @@ export function EmployerJobEditor() {
               }}
             >
               Użyj propozycji
-            </Button>
+            </button>
           </section>
         )}
-        <Field label="Krótkie podsumowanie">
-          <Textarea
+        <div className="field">
+          <label htmlFor="job-summary">Krótkie podsumowanie</label>
+          <textarea
+            id="job-summary"
             required
             minLength={10}
             maxLength={12000}
@@ -215,9 +218,11 @@ export function EmployerJobEditor() {
               setApproved(false);
             }}
           />
-        </Field>
-        <Field label="Opis oferty">
-          <Textarea
+        </div>
+        <div className="field">
+          <label htmlFor="job-description">Opis oferty</label>
+          <textarea
+            id="job-description"
             required
             minLength={30}
             maxLength={12000}
@@ -227,8 +232,8 @@ export function EmployerJobEditor() {
               setApproved(false);
             }}
           />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        </div>
+        <div className="pp-form-grid">
           {(
             [
               ["category", "Kategoria", categoryLabels, existing?.category ?? "build"],
@@ -238,48 +243,72 @@ export function EmployerJobEditor() {
               ["contract", "Umowa", contractLabels, existing?.contract ?? "employment"],
             ] as const
           ).map(([name, label, values, value]) => (
-            <Field key={name} label={label}>
+            <div className="field" key={name}>
+              <label htmlFor={`job-${name}`}>{label}</label>
               <FormSelect
+                id={`job-${name}`}
                 name={name}
                 ariaLabel={label}
                 defaultValue={value}
                 options={Object.entries(values).map(([value, label]) => ({ value, label }))}
               />
-            </Field>
+            </div>
           ))}
-          <Field label="Lokalizacja">
-            <Input
+          <div className="field">
+            <label htmlFor="job-location">Lokalizacja</label>
+            <input
+              id="job-location"
               name="location"
               required
               maxLength={200}
               defaultValue={existing?.locations.join(" / ") ?? "Warszawa"}
             />
-          </Field>
-          <Field label="Wynagrodzenie od (PLN brutto / mies.)">
-            <Input name="salaryMin" type="number" min="0" defaultValue={existing?.salaryMin} />
-          </Field>
-          <Field label="Wynagrodzenie do (PLN brutto / mies.)">
-            <Input name="salaryMax" type="number" min="0" defaultValue={existing?.salaryMax} />
-          </Field>
+          </div>
+          <div className="field">
+            <label htmlFor="job-salary-min">Wynagrodzenie od (PLN brutto / mies.)</label>
+            <input
+              id="job-salary-min"
+              name="salaryMin"
+              type="number"
+              min="0"
+              defaultValue={existing?.salaryMin}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="job-salary-max">Wynagrodzenie do (PLN brutto / mies.)</label>
+            <input
+              id="job-salary-max"
+              name="salaryMax"
+              type="number"
+              min="0"
+              defaultValue={existing?.salaryMax}
+            />
+          </div>
         </div>
-        <label className="flex items-start gap-3">
-          <Checkbox
+        <label className="checkbox">
+          <input
+            type="checkbox"
             checked={approved}
-            onCheckedChange={setApproved}
+            onChange={(e) => setApproved(e.target.checked)}
             aria-label="Zatwierdzam treść oferty"
           />
           <span>Zatwierdzam treść oferty do publikacji.</span>
         </label>
         {error && (
-          <p role="alert" className="error-message">
-            {error}
-          </p>
+          <div role="alert" className="notice notice-error">
+            <span className="notice-icon">
+              <Icon name="error" />
+            </span>
+            <p className="notice-body">{error}</p>
+          </div>
         )}
-        <Button type="submit" disabled={!approved}>
-          Opublikuj ofertę
-        </Button>
+        <div className="pp-form-actions">
+          <button type="submit" className={ppButton()} disabled={!approved}>
+            Opublikuj ofertę
+          </button>
+        </div>
       </form>
-    </>
+    </div>
   );
 }
 export function CompanyEditor() {
@@ -302,21 +331,47 @@ export function CompanyEditor() {
     }
   }
   return (
-    <>
-      <PageTitle>Twoja organizacja</PageTitle>
-      <form className="prototype-panel prototype-form" onSubmit={save}>
-        <Field label="Nazwa firmy">
-          <Input name="name" required maxLength={200} defaultValue={company.name} />
-        </Field>
-        <Field label="Opis firmy">
-          <Textarea name="description" maxLength={12000} defaultValue={company.description} />
-        </Field>
-        <Button type="submit">Zapisz dane firmy</Button>
-        {message && <p role="status">{message}</p>}
-        <Link className="text-[var(--gui-link)]" to={`/firmy/${company.slug}`}>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>Twoja organizacja</h1>
+      </div>
+      <form className="panel pp-form" onSubmit={save}>
+        <div className="field">
+          <label htmlFor="company-name">Nazwa firmy</label>
+          <input
+            id="company-name"
+            name="name"
+            required
+            maxLength={200}
+            defaultValue={company.name}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="company-description">Opis firmy</label>
+          <textarea
+            id="company-description"
+            name="description"
+            maxLength={12000}
+            defaultValue={company.description}
+          />
+        </div>
+        <div className="pp-form-actions">
+          <button type="submit" className={ppButton()}>
+            Zapisz dane firmy
+          </button>
+        </div>
+        {message && (
+          <div role="status" className="notice notice-success">
+            <span className="notice-icon">
+              <Icon name="check" />
+            </span>
+            <p className="notice-body">{message}</p>
+          </div>
+        )}
+        <Link className="pp-form-link" to={`/firmy/${company.slug}`}>
           Zobacz profil firmy
         </Link>
       </form>
-    </>
+    </div>
   );
 }

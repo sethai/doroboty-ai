@@ -1,0 +1,208 @@
+/* Panel & Piksel — application form (#/aplikuj/:slug), screen recipe §8. Layout only, system tokens. */
+.pp-apply-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.pp-apply-done {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+/* offer context */
+.pp-apply-offer {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 10px;
+}
+.pp-apply-offer > .pp-eyebrow {
+  margin: 0;
+}
+.pp-apply-company {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.pp-apply-company .avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 12px;
+}
+.pp-apply-offer > h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-apply-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.pp-apply-offer .amount {
+  margin: 0;
+}
+.pp-apply-offer .amount small {
+  display: block;
+}
+.pp-apply-offer .desc > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.pp-apply-offer .desc dd {
+  font-size: 15px;
+  text-align: right;
+}
+.pp-apply-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.pp-apply-description {
+  border-top: 2px dashed var(--line-soft);
+  padding-top: 10px;
+}
+.pp-apply-description summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.pp-apply-description summary::-webkit-details-marker {
+  display: none;
+}
+.pp-apply-description summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.pp-apply-description[open] summary .icon {
+  transform: rotate(180deg);
+}
+.pp-apply-description .prose {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.pp-apply-description .prose h3 {
+  margin: 12px 0 4px;
+  font: 800 15px/20px var(--font-text);
+}
+.pp-apply-description .prose p {
+  margin: 0 0 8px;
+}
+
+/* form */
+.pp-apply-form {
+  display: grid;
+  gap: 0;
+}
+.pp-apply-intro h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-apply-intro p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.pp-apply-section {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--line-soft);
+}
+.pp-apply-section > h3 {
+  margin: 0;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-apply-help {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.pp-apply-section .pp-cv-file span {
+  display: grid;
+}
+.pp-apply-section .pp-cv-file small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.pp-apply-skip:disabled {
+  color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+.pp-apply-consent {
+  align-items: flex-start;
+  margin: 0;
+}
+.pp-apply-consent input {
+  flex: none;
+  margin-top: 3px;
+}
+.pp-apply-status {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* success feedback: square pixels in palette colours; the screen's one loud moment (design.md §6.25) */
+.confetti-burst {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-toast);
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti-burst span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  animation: confetti-burst 850ms steps(12) both;
+}
+.confetti-burst span:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+}
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--confetti-peak-x)), calc(-50% + var(--confetti-y)))
+      rotate(var(--confetti-rotation));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--confetti-x)), calc(-50% + var(--confetti-fall-y)))
+      rotate(var(--confetti-rotation));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-burst {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .pp-apply-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-apply-offer {
+    position: static;
+  }
+}

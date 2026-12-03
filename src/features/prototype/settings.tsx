@@ -1,9 +1,8 @@
 import { useState, type ChangeEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Icon, ppButton } from "@/components/pp";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
-import { PageTitle } from "./shell";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -46,23 +45,29 @@ export function SettingsPage() {
     }
     setPending(null);
   }
+  // Panel & Piksel settings (screen recipe §8): data actions in a `.panel`, reset confirmed in `.modal`.
   return (
-    <>
-      <PageTitle>Ustawienia prototypu</PageTitle>
-      <section className="prototype-panel prototype-form">
-        <h2>Dane scenariusza</h2>
-        <p>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>Ustawienia prototypu</h1>
+      </div>
+      <section className="panel pp-form" aria-labelledby="settings-data-title">
+        <h2 id="settings-data-title">Dane scenariusza</h2>
+        <p className="pp-form-intro">
           Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
           Twoich danych. Eksport pozwala przekazać scenariusz lub zachować kopię przed resetem.
         </p>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
+        <div className="pp-form-actions">
+          <button
+            type="button"
+            className={ppButton({ variant: "secondary" })}
             onClick={() => downloadText("doroboty-scenariusz.json", serializeState(state))}
           >
+            <Icon name="download" />
             Eksportuj dane
-          </Button>
-          <Button variant="outline" render={<label />}>
+          </button>
+          <label className={ppButton({ variant: "secondary", className: "pp-file-button" })}>
+            <Icon name="upload" />
             Importuj dane
             <input
               className="sr-only"
@@ -71,31 +76,44 @@ export function SettingsPage() {
               aria-label="Importuj plik scenariusza"
               onChange={readFile}
             />
-          </Button>
+          </label>
           {original !== null && (
-            <Button
-              variant="outline"
+            <button
+              type="button"
+              className={ppButton({ variant: "secondary" })}
               onClick={() =>
                 downloadText("doroboty-zapis-do-odzyskania.txt", original, "text/plain")
               }
             >
               Pobierz poprzedni zapis
-            </Button>
+            </button>
           )}
         </div>
-        <Button variant="destructive" onClick={() => setPending("reset")}>
-          Resetuj scenariusz
-        </Button>
+        <div className="pp-form-actions">
+          <button type="button" className="btn btn-danger" onClick={() => setPending("reset")}>
+            Resetuj scenariusz
+          </button>
+        </div>
         {error && (
-          <p className="error-message" role="alert">
-            {error}
-          </p>
+          <div className="notice notice-error" role="alert">
+            <span className="notice-icon">
+              <Icon name="error" />
+            </span>
+            <p className="notice-body">{error}</p>
+          </div>
         )}
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <div role="status" className="notice notice-success">
+            <span className="notice-icon">
+              <Icon name="check" />
+            </span>
+            <p className="notice-body">{message}</p>
+          </div>
+        )}
       </section>
-      <section className="prototype-panel prototype-form mt-6">
-        <h2>O prototypie</h2>
-        <p>
+      <section className="panel pp-form" aria-labelledby="settings-about-title">
+        <h2 id="settings-about-title">O prototypie</h2>
+        <p className="pp-form-intro">
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
           przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
         </p>
@@ -111,27 +129,29 @@ export function SettingsPage() {
         pending={false}
         onConfirm={confirm}
       />
-    </>
+    </div>
   );
 }
 export function PrivacyPage() {
   return (
-    <section className="prototype-section max-w-4xl">
-      <h1>Prywatność prototypu</h1>
-      <div className="mt-6 space-y-5">
-        <p>
-          Ta wersja służy do ćwiczeń i testów interfejsu. Nie wpisuj prawdziwych danych osobowych
-          ani poufnych informacji.
-        </p>
-        <p>
-          Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie wysyła
-          ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
-          scenariusz, w tym notatki.
-        </p>
-        <p>
-          Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
-          witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
-        </p>
+    <section className="pp-root pp-page">
+      <div className="container">
+        <h1 className="pp-h1">Prywatność prototypu</h1>
+        <div className="panel prose pp-prose-panel">
+          <p>
+            Ta wersja służy do ćwiczeń i testów interfejsu. Nie wpisuj prawdziwych danych osobowych
+            ani poufnych informacji.
+          </p>
+          <p>
+            Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Aplikacja nie
+            wysyła ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały
+            lokalny scenariusz, w tym notatki.
+          </p>
+          <p>
+            Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
+            witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
+          </p>
+        </div>
       </div>
     </section>
   );

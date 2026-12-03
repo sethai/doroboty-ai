@@ -1,0 +1,35 @@
+/* Panel & Piksel — candidate profile (#/app/profil, #/app/profil/podglad). Layout only, system tokens. */
+.pp-profile-preview {
+  display: grid;
+  gap: 12px;
+}
+.pp-profile-preview > h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-profile-preview > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.pp-scope h3 {
+  margin: 8px 0 4px;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-cv-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pp-cv .pp-actions {
+  margin-top: 12px;
+}
+.pp-cv-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}

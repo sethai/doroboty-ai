@@ -1,21 +1,35 @@
-# GUI — DoRoboty.ai Poster People
+# GUI — DoRoboty.ai on Panel & Piksel
 
-The required visual direction for new and changed screens is the accepted **Poster People** design system. The project instructions are [docs/design-system/README.md](docs/design-system/README.md). Read them before UI work; they define how the standalone reference is adapted to this React/TypeScript/Vite application. The previous theme reference tree and skill requirements have been removed.
+The whole application uses the **Panel & Piksel 1.12.0** design system (skill `panel-piksel-ui`): white panels with a
+2 px ink frame and hard shadows, dense lists, Archivo for text and Press Start 2P only for numbers and short labels,
+one loud element per screen. Migration record (screen map, decisions, collisions, evidence):
+[docs/tasks/panel-piksel-migration.md](docs/tasks/panel-piksel-migration.md).
 
-## Read and preview
+## Read
 
-1. [Project integration guide](docs/design-system/README.md): authority, React/Base UI mapping, routes/state, assets and completion criteria.
-2. [Host implementation rules](docs/design-system/IMPLEMENTATION.md), [React component catalog](docs/design-system/HOST-COMPONENTS.md), [record/CV APIs](docs/design-system/RECORDS.md), [acceptance checklist](docs/design-system/VERIFICATION.md) and [status/open findings](docs/design-system/STATUS.md): reusable owners, actual contracts, URL/focus rules, breakpoint values and regression scenarios.
-3. [Agent entry point](docs/design-system/agent-kit/design.md): visual hierarchy, composition, exact standalone imports and extension boundaries.
-4. [Component API](docs/design-system/agent-kit/components/API.md) plus relevant [human reference](docs/design-system/agent-kit/reference/components.md): anatomy, variants, states and evidence.
-5. `npm run design-system:dev`: local catalog, full listing and offer on port 8952. `npm run design-system:check` checks the immutable kit. No global skill or extra installation is required.
+1. Skill `panel-piksel-ui`: SKILL.md, `references/design-system.md` (§0.6a migration decisions, §6 components,
+   §6.25 application panels, §9.4 framework/Tailwind, §9.5 SPA state contracts, §10 don'ts) and
+   `references/screen-recipes.md` for the screen type.
+2. `src/panel-piksel/components.css` for exact anatomy; `examples/komponenty.html` in the skill for live patterns.
 
-## Implement in this app
+## Implement
 
-- Preserve the requested scope, React/TypeScript/Vite, hash routes, Base UI's `render` composition, Zod/local data operations and current application workflows.
-- Use local Geist Serif Regular for headings, paper/white/ink/pink roles, source contours and radii, complete title wrapping and responsive listing/offer composition.
-- Adapt host tokens and existing primitives together. Do not paste the kit's global reset or vanilla controllers into React, substitute example data for product state, or create a parallel button/card library.
-- Keep docs/design-system/agent-kit unchanged as the reference; implement product UI in src/ and the host theme layer. Existing token names do not establish an alternative visual target.
-- Compare desktop/mobile evidence; test long content, missing salary/marks, keyboard focus, selection, dialogs and recovery. Run ./scripts/verify and report actual checks. The original kit report does not verify a new React screen.
+- Never edit `src/panel-piksel/*` (copied unchanged from the skill). Missing pieces → candidates (design.md §0.5).
+- Compose system classes in React; screen CSS in `src/app/pp-*.css` (layout only, `var(--…)` tokens).
+  Helpers: `Icon`, `ppButton`, `StatusBadge` in `src/components/pp.tsx`; list box `src/components/ui/form-select.tsx`.
+- Behaviour in React + Base UI; express state with the contract attributes (design.md §9.5). Keep routes, Zod, persona
+  data, localStorage, analytics/experiment hooks and test hook classes.
+- Content rules (design.md §6A) apply to new copy; do not rewrite existing Polish copy without a request.
+- Tailwind v4 is only the reset and utility layer; its `container` / `table` utilities are disabled because they
+  collide with system classes.
 
-The running application has a host adaptation; current code still requires comparison with the source on each UI task. Follow the implementation map rather than creating parallel controls. Keep Search outside mobile filters, preserve copied section URLs under HashRouter, manage focus after chip removal, reuse outlined surfaces and compare full action type roles plus one contour. Record actual evidence and partial findings; preserve old audit artifacts in separate task-specific directories.
+## Verify
+
+- `python3 scripts/pp-check.py render --url http://127.0.0.1:3001/#/… --wait "main h1"` (1280/390 px, fonts, click
+  audit; `--persona candidate-anna|candidate-marek|employer-brightlabs|employer-northstar|operator` for role routes).
+- `python3 scripts/pp-check.py check --split-system --url …` (rules; add `--ignore-file 'pp-check/host\.css'` to
+  skip Tailwind/screen bundles, `--baseline docs/pp-baseline.json` for the pre-migration comparison).
+- Keyboard, focus and error states by hand; ./scripts/verify. Report what actually ran.
+
+The Poster People kit in docs/design-system stays as an immutable historical reference (people illustration source)
+and is still checked by `npm run design-system:check`; it is not a visual target.

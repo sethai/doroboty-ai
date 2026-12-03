@@ -1,0 +1,34 @@
+/* Panel & Piksel — content pages (#/metodologia). Layout only, system tokens. */
+.pp-criteria {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+  margin-top: 28px;
+}
+.pp-criteria .panel-head h2 {
+  font-size: 18px;
+}
+.pp-criteria-body {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.pp-callout {
+  margin-top: 28px;
+}
+.pp-callout h2 {
+  margin: 0 0 4px;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-callout p {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .pp-criteria {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

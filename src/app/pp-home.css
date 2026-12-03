@@ -1,0 +1,26 @@
+/* Panel & Piksel — homepage (#/), screen recipe §1. Layout only, system tokens. */
+/* Keep the last section's margin inside the screen background. */
+.pp-home {
+  display: flow-root;
+}
+.pp-home-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+.pp-home-way {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+.pp-home .section-title .pp-eyebrow {
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .pp-home-ways {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

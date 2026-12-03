@@ -1,20 +1,17 @@
 "use client";
 
 import * as React from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { Select } from "@base-ui/react/select";
 
 export type FormSelectOption = {
   value: string;
   label: string;
 };
 
+/**
+ * Library list box styled as the Panel & Piksel `.select-trigger` + `.listbox` + `.option` (design.md §9.5, I6).
+ * Base UI owns keyboard handling, `aria-*` states and the hidden form value under `name`.
+ */
 export function FormSelect({
   id,
   name,
@@ -25,10 +22,7 @@ export function FormSelect({
   ariaLabel,
   required,
   disabled,
-  className,
-  triggerClassName,
   onValueChange,
-  progressiveFallback = false,
 }: {
   id?: string;
   name?: string;
@@ -39,18 +33,15 @@ export function FormSelect({
   ariaLabel?: string;
   required?: boolean;
   disabled?: boolean;
-  className?: string;
-  triggerClassName?: string;
   onValueChange?: (value: string) => void;
-  progressiveFallback?: boolean;
 }) {
   const [internalValue, setInternalValue] = React.useState(defaultValue ?? "");
   const selectedValue = value ?? internalValue;
   const selectedLabel = options.find((option) => option.value === selectedValue)?.label;
 
   return (
-    <span className={cn("block min-w-0", className)}>
-      <Select
+    <div className="select">
+      <Select.Root
         name={name}
         value={selectedValue}
         onValueChange={(nextValue) => {
@@ -61,35 +52,32 @@ export function FormSelect({
         required={required}
         disabled={disabled}
       >
-        <SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full", triggerClassName)}>
-          <SelectValue placeholder={placeholder}>{selectedLabel}</SelectValue>
-        </SelectTrigger>
-        <SelectContent align="start">
-          {options.map((option) => (
-            <SelectItem key={option.value || "__all"} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {progressiveFallback && name ? (
-        <noscript>
-          <select
-            className="native-select mt-2"
-            aria-label={ariaLabel}
-            name={name}
-            defaultValue={defaultValue}
-            required={required}
-            disabled={disabled}
+        <Select.Trigger id={id} aria-label={ariaLabel} className="select-trigger">
+          <Select.Value placeholder={placeholder}>{selectedLabel}</Select.Value>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner
+            className="pp-listbox-positioner"
+            sideOffset={4}
+            align="start"
+            alignItemWithTrigger={false}
           >
-            {options.map((option) => (
-              <option key={option.value || "__all"} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </noscript>
-      ) : null}
-    </span>
+            <Select.Popup className="listbox pp-listbox">
+              <Select.List>
+                {options.map((option) => (
+                  <Select.Item
+                    key={option.value || "__all"}
+                    value={option.value}
+                    className="option"
+                  >
+                    <Select.ItemText>{option.label}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.List>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </div>
   );
 }

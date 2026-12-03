@@ -1,20 +1,17 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-  DialogClose,
-} from "@/components/ui/dialog";
+import { Dialog } from "@base-ui/react/dialog";
+import { Icon, ppButton } from "@/components/pp";
+
 const query = "(max-width: 850px)";
 function subscribe(notify: () => void) {
   const media = window.matchMedia(query);
   media.addEventListener("change", notify);
   return () => media.removeEventListener("change", notify);
 }
+/**
+ * Inline on desktop; on narrow screens a Panel & Piksel `.drawer` (design.md §6.16–6.17) built on the
+ * Base UI dialog (`div[role=dialog]` + `.modal-backdrop`, §9.5), which owns focus and Escape.
+ */
 export function ResponsivePanel({
   title,
   description,
@@ -34,26 +31,37 @@ export function ResponsivePanel({
   const [open, setOpen] = useState(false);
   if (!mobile) return children;
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" className="pp-filter-button" />}>
-        <SlidersHorizontal className="pp-icon" />
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        render={
+          <button type="button" className={ppButton({ variant: "secondary", compact: true })} />
+        }
+      >
+        <Icon name="filter" />
         {title}
-      </DialogTrigger>
-      <DialogContent className="pp-filter-dialog pp-dialog" showCloseButton={false}>
-        <div className="pp-dialog-heading">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogClose
-            render={<Button variant="outline" size="icon-sm" aria-label="Zamknij filtry" />}
-          >
-            ×
-          </DialogClose>
-        </div>
-        <DialogDescription className="pp-filter-help">{description}</DialogDescription>
-        <div className="pp-filter-scroll">{children}</div>
-        <div className="pp-filter-dialog-footer">
-          <DialogClose render={<Button />}>Pokaż {resultCount} ofert</DialogClose>
-        </div>
-      </DialogContent>
-    </Dialog>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="modal-backdrop" />
+        <Dialog.Popup className="drawer pp-root">
+          <div className="modal-head">
+            <Dialog.Title>{title}</Dialog.Title>
+            <Dialog.Close
+              render={<button type="button" className="icon-btn" aria-label="Zamknij filtry" />}
+            >
+              <Icon name="close" />
+            </Dialog.Close>
+          </div>
+          <div className="modal-body">
+            <Dialog.Description className="field-hint">{description}</Dialog.Description>
+            {children}
+          </div>
+          <div className="modal-foot">
+            <Dialog.Close render={<button type="button" className={ppButton({ full: true })} />}>
+              Pokaż {resultCount} ofert
+            </Dialog.Close>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

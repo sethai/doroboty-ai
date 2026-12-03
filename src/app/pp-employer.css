@@ -1,0 +1,49 @@
+/* Panel & Piksel — employer screens (#/app/oferty, editor, #/app/organizacja). Layout only, system tokens. */
+.pp-employer-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.pp-proposal {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.pp-proposal h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-proposal p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.pp-form-link {
+  justify-self: start;
+  font-weight: 700;
+  color: var(--link);
+}
+
+/* Library list box (FormSelect): popup is portalled outside `.pp-root`; sized to its trigger. */
+.pp-listbox-positioner {
+  z-index: var(--z-dropdown);
+}
+.pp-listbox {
+  width: var(--anchor-width);
+  box-sizing: border-box;
+}
+.pp-listbox:focus {
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .pp-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

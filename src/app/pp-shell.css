@@ -1,0 +1,125 @@
+/* Panel & Piksel — public shell (header, footer) and person picker. Layout only, system tokens. */
+.pp-shell {
+  min-height: 100dvh;
+}
+.pp-shell-public {
+  display: flex;
+  flex-direction: column;
+}
+/* `main` receives programmatic focus after route changes; the skip link and headings show where it is. */
+.pp-shell-main:focus,
+.app-main:focus {
+  outline: none;
+}
+.pp-shell-main {
+  flex: 1;
+}
+/* Migrated screens fill the space down to the footer with the system background. */
+.pp-shell-main:has(> div > .pp-root) {
+  background: var(--paper);
+}
+
+/* header */
+.pp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+/* `.logo span` colours every span with the action colour; only the ".ai" suffix keeps it. */
+.pp-brand .pp-brand-text {
+  color: var(--ink);
+}
+.pp-brand .pp-brand-text span {
+  color: var(--action);
+}
+.pp-site-nav {
+  align-items: center;
+  margin-left: auto;
+}
+/* `.site-nav a` (underline border, 4px padding) also matches the account button and the icon link; the
+ * compact button keeps its own padding (higher specificity), so only the underline border is reset. */
+.pp-site-nav a.btn {
+  border-bottom: 0;
+}
+.pp-site-nav a.icon-btn {
+  padding: 0;
+}
+
+/* footer */
+.pp-footer {
+  margin-top: 0;
+  padding-bottom: 0;
+  background: var(--surface);
+}
+.pp-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 40px;
+  padding-top: 8px;
+  padding-bottom: 24px;
+}
+.pp-footer-brand {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  color: var(--ink);
+}
+.pp-footer-text {
+  margin: 4px 0 0;
+  max-width: 52ch;
+}
+.pp-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px 20px;
+}
+.pp-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pp-footer-copy {
+  padding-top: 12px;
+  padding-bottom: 16px;
+  border-top: 2px dashed var(--line-soft);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* person picker */
+.pp-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 24px;
+}
+.pp-person-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.pp-person-head h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-person-head p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 767px) {
+  /* Same as before the migration: secondary links appear from 768 px. */
+  .pp-site-nav .pp-wide,
+  .pp-site-nav .pp-wide-flex {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .pp-footer-grid,
+  .pp-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

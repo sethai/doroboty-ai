@@ -1,0 +1,168 @@
+/* Panel & Piksel — offer detail (#/oferty/:slug), screen recipe §4. Layout only, system tokens.
+ * DOM order (hero, conditions/actions, description, employer) is the mobile reading order; on desktop the
+ * conditions column sits to the right of the reading column. */
+.pp-offer-page {
+  display: flow-root;
+  padding-bottom: 8px;
+}
+.pp-offer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
+  margin-top: 16px;
+}
+.pp-offer-hero {
+  grid-column: 1;
+  grid-row: 1;
+}
+.pp-offer-side {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 20px;
+}
+.pp-offer-description {
+  grid-column: 1;
+  grid-row: 2;
+}
+.pp-offer-employer {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* hero card */
+.pp-offer-hero .card-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+.pp-offer-hero .card-sub a {
+  color: var(--link);
+  font-weight: 700;
+}
+.pp-offer-date {
+  color: var(--ink-3);
+}
+/* Type scale `h1` (design.md §3.2): Archivo 24/32, 900. */
+.pp-offer-title {
+  margin: 8px 0 10px;
+  font: 900 24px/32px var(--font-text);
+  letter-spacing: -0.6px;
+}
+.pp-offer-hero .card-meta .icon {
+  color: var(--ink-3);
+}
+.pp-offer-summary {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+}
+
+/* conditions and actions */
+.pp-offer-pay .amount {
+  margin: 0 0 12px;
+}
+.pp-offer-pay .amount small {
+  display: block;
+}
+.pp-offer-action .desc {
+  margin-bottom: 16px;
+}
+.pp-offer-action .desc > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.pp-offer-action .desc dd {
+  font-size: 15px;
+}
+.pp-offer-actions {
+  display: grid;
+  gap: 12px;
+}
+.pp-offer-actions p {
+  margin: 0;
+  font-size: 14px;
+}
+.pp-offer-note {
+  color: var(--ink-3);
+}
+
+/* reading */
+.pp-offer-section {
+  max-width: none;
+}
+.pp-offer-section > h2 {
+  margin-top: 0;
+}
+.pp-offer-section h3 {
+  margin: 20px 0 6px;
+  font: 800 18px/24px var(--font-text);
+}
+.pp-offer-section p {
+  margin: 0 0 12px;
+}
+.pp-offer-section ol {
+  padding-left: 20px;
+}
+
+/* employer */
+.pp-offer-employer-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pp-offer-employer-top h2 {
+  margin: 0;
+  font: 900 18px/28px var(--font-text);
+  letter-spacing: -0.45px;
+}
+.pp-offer-employer-top .pp-eyebrow {
+  margin: 0;
+}
+.pp-offer-employer-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 20px;
+  align-items: center;
+  margin-top: 16px;
+}
+.pp-offer-employer-copy p {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+}
+.pp-offer-employer-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .pp-offer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .pp-offer-hero,
+  .pp-offer-side,
+  .pp-offer-description,
+  .pp-offer-employer {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .pp-offer-side {
+    position: static;
+  }
+}
+@media (max-width: 600px) {
+  .pp-offer-hero {
+    flex-direction: column;
+  }
+  .pp-offer-employer-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-offer-employer-art {
+    max-width: 200px;
+  }
+}

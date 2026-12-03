@@ -1,0 +1,13 @@
+# Panel & Piksel migration — routes checked without a persona (fresh Chrome profile).
+# Role-gated routes are in docs/pp-trasy-<persona>.txt and run through a persona wrapper,
+# because the skill scripts start with empty localStorage and would only see "Wybierz osobę".
+http://127.0.0.1:3001/#/
+http://127.0.0.1:3001/#/oferty
+http://127.0.0.1:3001/#/oferty?view=map
+http://127.0.0.1:3001/#/oferty/ai-product-manager
+http://127.0.0.1:3001/#/firmy/brightlabs
+http://127.0.0.1:3001/#/metodologia
+http://127.0.0.1:3001/#/polityka-prywatnosci
+http://127.0.0.1:3001/#/auth/sign-in
+http://127.0.0.1:3001/#/app/settings
+http://127.0.0.1:3001/#/nie-istnieje

@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { ppButton } from "@/components/pp";
 import { ApplicationRecord } from "./application-record";
 import { employerSeesScopeCard, hasScopeCard } from "./experiment";
 import { nextStages, stageLabels, type Application } from "./model";
@@ -61,9 +60,12 @@ export function RecruitingApplication({ application }: { application: Applicatio
               <p className="record-caption">Notatka zapisze się w historii po zmianie etapu.</p>
               <div className="record-actions">
                 {availableStages.map((stage) => (
-                  <Button
+                  <button
                     key={stage}
-                    variant={stage === "rejected" ? "outline" : "default"}
+                    type="button"
+                    className={ppButton({
+                      variant: stage === "rejected" ? "secondary" : "primary",
+                    })}
                     onClick={() => {
                       if (run({ type: "stage", applicationId: application.id, stage, note })) {
                         captureEvent("application_stage_changed", {
@@ -79,7 +81,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
                     }}
                   >
                     {stageLabels[stage]}
-                  </Button>
+                  </button>
                 ))}
               </div>
             </>
@@ -91,14 +93,14 @@ export function RecruitingApplication({ application }: { application: Applicatio
         }
       >
         {availableStages.length > 0 ? (
-          <>
+          <div className="field">
             <h3>
               <label htmlFor="recruiting-note">Notatka rekrutacyjna</label>
             </h3>
-            <p className="record-caption" id="recruiting-note-hint">
+            <p className="field-hint record-caption" id="recruiting-note-hint">
               Widoczna tylko pracodawcy w tym scenariuszu.
             </p>
-            <Textarea
+            <textarea
               id="recruiting-note"
               aria-label="Notatka rekrutacyjna (widoczna pracodawcy)"
               aria-describedby="recruiting-note-hint"
@@ -108,7 +110,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
               onChange={(event) => setNote(event.target.value)}
               placeholder="Co warto sprawdzić w rozmowie?"
             />
-          </>
+          </div>
         ) : null}
       </ApplicationRecord>
       <p role="status" className="sr-only">

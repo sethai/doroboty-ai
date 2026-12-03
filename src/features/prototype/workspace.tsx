@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { CheckCircle2, FileText } from "lucide-react";
 import { ConfettiBurst, type ConfettiOrigin } from "@/components/confetti-burst";
-import { BackLink } from "@/components/back-link";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { JobCard } from "@/features/jobs/job-card";
+import { Icon, StatusBadge, ppButton } from "@/components/pp";
+import { stageStatusTone } from "@/features/applications/presentation";
 import { ApplicationOfferPreview } from "@/features/jobs/application-offer-preview";
 import { usePrototype } from "./store";
+import { cn } from "@/lib/utils";
 import {
   currentPerson,
   emptyScopeCard,
@@ -23,21 +27,13 @@ import {
 import { ScopeCardEditor, ScopeCardFacts } from "./scope-card";
 import { useVisibleOnce } from "./use-visible-once";
 import { employerSeesScopeCard, hasScopeCard, truncate } from "./experiment";
-import { PageTitle, Empty, NotFound, Notice } from "./shell";
+import { Empty, NotFound } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
 import { captureEvent } from "./analytics";
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
 export function PersonPicker() {
   const { state, run } = usePrototype();
   const navigate = useNavigate();
@@ -49,34 +45,53 @@ export function PersonPicker() {
       ? state.people.filter((person) => person.role === audience)
       : state.people;
   const safeNext = next && /^\/(?!\/)/.test(next) && !next.startsWith("/auth") ? next : null;
+  // Panel & Piksel: one panel per persona; the button keeps the immediate select-and-navigate behaviour.
   return (
-    <section className="prototype-section max-w-4xl">
-      <h1>Wybierz osobę</h1>
-      <p className="mt-4 mb-8 text-muted-foreground">
-        Wybierz profil, z którego chcesz korzystać w prototypie. Hasło nie jest potrzebne.
-      </p>
-      <div className="grid gap-5 sm:grid-cols-2">
-        {people.map((person) => (
-          <article key={person.id} className="prototype-panel">
-            <h2 className="text-xl">{person.name}</h2>
-            <p className="my-4 text-muted-foreground">{person.headline}</p>
-            <Button
-              variant="outline"
-              onClick={() => {
-                run({ type: "select_person", id: person.id });
-                navigate(
-                  person.role === "candidate"
-                    ? (safeNext ?? "/app")
-                    : person.role === "employer"
-                      ? "/app/oferty"
-                      : "/app/case",
-                );
-              }}
-            >
-              Wejdź jako {person.name}
-            </Button>
-          </article>
-        ))}
+    <section className="pp-root pp-page">
+      <div className="container">
+        <h1 className="pp-h1">Wybierz osobę</h1>
+        <p className="pp-lead">
+          Wybierz profil, z którego chcesz korzystać w prototypie. Hasło nie jest potrzebne.
+        </p>
+        <div className="pp-people">
+          {people.map((person, index) => (
+            <article key={person.id} className="panel">
+              <div className="pp-person-head">
+                <span
+                  className="avatar avatar-xl"
+                  style={{ "--av": `var(--avatar-${(index % 6) + 1})` } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  {person.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)}
+                </span>
+                <div>
+                  <h2>{person.name}</h2>
+                  <p>{person.headline}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={ppButton({ variant: "secondary", full: true })}
+                onClick={() => {
+                  run({ type: "select_person", id: person.id });
+                  navigate(
+                    person.role === "candidate"
+                      ? (safeNext ?? "/app")
+                      : person.role === "employer"
+                        ? "/app/oferty"
+                        : "/app/case",
+                  );
+                }}
+              >
+                Wejdź jako {person.name}
+              </button>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -94,12 +109,12 @@ export function RequireRole({
   if (role && person.role !== role)
     return (
       <Empty>
-        <p className="mb-4">
+        <p>
           Ten widok jest dostępny dla{" "}
           {role === "candidate" ? "kandydata" : role === "employer" ? "pracodawcy" : "prowadzącego"}
           .
         </p>
-        <Link className={buttonVariants({ variant: "outline" })} to="/auth/sign-in">
+        <Link className={ppButton({ variant: "secondary" })} to="/auth/sign-in">
           Zmień osobę
         </Link>
       </Empty>
@@ -114,10 +129,11 @@ export function WorkspaceHome() {
   const applications = state.applications.filter((a) =>
     candidate ? a.candidateId === person.id : a.companyId === person.companyId,
   );
+  // Panel & Piksel overview (design.md §6.25): `.stats` tiles with pixel numbers and the two section actions.
   return (
-    <>
-      <PageTitle>Witaj, {person.name.split(" ")[0]}</PageTitle>
-      <div className="grid gap-5 sm:grid-cols-3">
+    <div className="pp-root pp-app-page">
+      <h1 className="pp-h1">Witaj, {person.name.split(" ")[0]}</h1>
+      <div className="stats">
         {[
           ["Aplikacje", applications.length],
           [
@@ -132,24 +148,24 @@ export function WorkspaceHome() {
               .length,
           ],
         ].map(([label, value]) => (
-          <div className="prototype-panel" key={label}>
-            <p className="text-muted-foreground">{label}</p>
-            <strong className="mt-3 block text-3xl">{value}</strong>
+          <div className="stat" key={label}>
+            <span className="stat-label">{label}</span>
+            <strong className="stat-value">{value}</strong>
           </div>
         ))}
       </div>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link className={buttonVariants()} to={candidate ? "/oferty" : "/app/kandydaci"}>
+      <div className="pp-actions">
+        <Link className={ppButton()} to={candidate ? "/oferty" : "/app/kandydaci"}>
           {candidate ? "Przeglądaj oferty" : "Przejrzyj kandydatów"}
         </Link>
         <Link
-          className={buttonVariants({ variant: "outline" })}
+          className={ppButton({ variant: "secondary" })}
           to={candidate ? "/app/profil" : "/app/oferty"}
         >
           {candidate ? "Edytuj profil" : "Zarządzaj ofertami"}
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 export function ProfilePage({ preview = false }: { preview?: boolean }) {
@@ -183,22 +199,20 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
       setMessage("Profil został zapisany.");
     }
   }
+  // Panel & Piksel profile (screen recipe §8 forms, §6.25 `dl.desc`); edit and preview share the screen.
   return (
-    <>
-      <PageTitle
-        action={
-          <Link
-            to={preview ? "/app/profil" : "/app/profil/podglad"}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {preview ? "Edytuj profil" : "Podgląd profilu"}
-          </Link>
-        }
-      >
-        {preview ? person.name : "Twój profil"}
-      </PageTitle>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>{preview ? person.name : "Twój profil"}</h1>
+        <Link
+          to={preview ? "/app/profil" : "/app/profil/podglad"}
+          className={ppButton({ variant: "secondary" })}
+        >
+          {preview ? "Edytuj profil" : "Podgląd profilu"}
+        </Link>
+      </div>
       {preview ? (
-        <div className="prototype-panel space-y-4">
+        <div className="panel pp-profile-preview">
           <h2>{person.headline}</h2>
           <p>{person.location}</p>
           <p>{person.bio}</p>
@@ -207,47 +221,88 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           )}
         </div>
       ) : (
-        <form onSubmit={save} className="prototype-panel prototype-form">
-          <Field label="Imię i nazwisko">
-            <Input name="name" required maxLength={200} defaultValue={person.name} />
-          </Field>
-          <Field label="Nagłówek zawodowy">
-            <Input name="headline" required maxLength={200} defaultValue={person.headline} />
-          </Field>
-          <Field label="Lokalizacja">
-            <Input name="location" required maxLength={200} defaultValue={person.location} />
-          </Field>
-          <Field label="O mnie">
-            <Textarea name="bio" maxLength={12000} defaultValue={person.bio} />
-          </Field>
-          <Button type="submit">Zapisz profil</Button>
-          {message && <p role="status">{message}</p>}
+        <form onSubmit={save} className="panel pp-form">
+          <div className="field">
+            <label htmlFor="profile-name">Imię i nazwisko</label>
+            <input
+              id="profile-name"
+              name="name"
+              required
+              maxLength={200}
+              defaultValue={person.name}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="profile-headline">Nagłówek zawodowy</label>
+            <input
+              id="profile-headline"
+              name="headline"
+              required
+              maxLength={200}
+              defaultValue={person.headline}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="profile-location">Lokalizacja</label>
+            <input
+              id="profile-location"
+              name="location"
+              required
+              maxLength={200}
+              defaultValue={person.location}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="profile-bio">O mnie</label>
+            <textarea id="profile-bio" name="bio" maxLength={12000} defaultValue={person.bio} />
+          </div>
+          <div className="pp-form-actions">
+            <button type="submit" className={ppButton()}>
+              Zapisz profil
+            </button>
+          </div>
+          {message && (
+            <div role="status" className="notice notice-success">
+              <span className="notice-icon">
+                <Icon name="check" />
+              </span>
+              <p className="notice-body">{message}</p>
+            </div>
+          )}
         </form>
       )}
       {!preview && person.role === "candidate" && (
         <form
           onSubmit={saveScopeCard}
-          className="prototype-panel prototype-form profile-scope-card mt-6"
+          className="panel pp-form"
           aria-labelledby="profile-scope-title"
         >
           <h2 id="profile-scope-title">Mój zakres</h2>
-          <p className="scope-card-intro">
+          <p className="pp-form-intro">
             Opisz raz jeden projekt i swój wkład. Karta wypełni się przy kolejnych aplikacjach, a
             pracodawca zobaczy ją na górze zgłoszenia dokładnie w tej formie.
           </p>
           <ScopeCardEditor value={scopeCard} onChange={setScopeCard} idPrefix="profile-scope" />
-          <Button type="submit">Zapisz kartę</Button>
-          {scopeMessage && <p role="status">{scopeMessage}</p>}
+          <div className="pp-form-actions">
+            <button type="submit" className={ppButton()}>
+              Zapisz kartę
+            </button>
+          </div>
+          {scopeMessage && (
+            <div role="status" className="notice notice-success">
+              <span className="notice-icon">
+                <Icon name="check" />
+              </span>
+              <p className="notice-body">{scopeMessage}</p>
+            </div>
+          )}
         </form>
       )}
-      <section className="prototype-panel mt-6">
-        <h2 className="mb-4 flex items-center gap-2">
-          <FileText className="size-5" />
-          CV
-        </h2>
+      <section className="panel pp-form" aria-labelledby="profile-cv-title">
+        <h2 id="profile-cv-title">CV</h2>
         <CvAttachment candidateId={person.id} fallbackText={person.cv} />
       </section>
-    </>
+    </div>
   );
 }
 export function SavedPage() {
@@ -257,19 +312,26 @@ export function SavedPage() {
     state.saved.some((x) => x.candidateId === person.id && x.jobId === job.id),
   );
   return (
-    <>
-      <PageTitle>Zapisane oferty</PageTitle>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>Zapisane oferty</h1>
+      </div>
       {jobs.length ? (
-        jobs.map((job) => <JobCard key={job.id} job={job} saved />)
+        <div className="stack">
+          {jobs.map((job) => (
+            <JobCard key={job.id} job={job} saved />
+          ))}
+        </div>
       ) : (
-        <Empty>
-          <p className="mb-4">Nie masz jeszcze zapisanych ofert.</p>
-          <Link className={buttonVariants({ variant: "outline" })} to="/oferty">
+        <div className="empty">
+          <span className="sprite sprite-xl s-bookmark" aria-hidden="true" />
+          <p>Nie masz jeszcze zapisanych ofert.</p>
+          <Link className={ppButton({ variant: "secondary" })} to="/oferty">
             Przeglądaj oferty
           </Link>
-        </Empty>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 /** Keyed by offer so form state and tracking refs never carry over between offers. */
@@ -359,11 +421,18 @@ function ApplyForm({ slug }: { slug?: string }) {
   if (!job) return <NotFound />;
   if (existing && !submitted)
     return (
-      <section className="prototype-section">
-        <Notice>Aplikacja na tę ofertę została już wysłana.</Notice>
-        <Link to={`/app/aplikacje/${existing.id}`} className={buttonVariants()}>
-          Zobacz aplikację
-        </Link>
+      <section className="pp-root pp-page">
+        <div className="container pp-apply-done">
+          <div role="status" className="notice notice-info">
+            <span className="notice-icon">
+              <Icon name="info" />
+            </span>
+            <p className="notice-body">Aplikacja na tę ofertę została już wysłana.</p>
+          </div>
+          <Link to={`/app/aplikacje/${existing.id}`} className={ppButton()}>
+            Zobacz aplikację
+          </Link>
+        </div>
       </section>
     );
   function submit(e: FormEvent) {
@@ -403,209 +472,221 @@ function ApplyForm({ slug }: { slug?: string }) {
       }
     }
   }
+  // Panel & Piksel application form (screen recipe §8). Analytics hooks, focus handling and field ids unchanged;
+  // `.application-page` stays as the E2E/axe hook.
   return (
-    <section className="pp-container application-page">
-      <BackLink to={`/oferty/${job.slug}`}>Wróć do oferty</BackLink>
-      <header className="application-header">
-        <h1>Aplikuj na ofertę</h1>
-        <p>Sprawdź ofertę i opowiedz, dlaczego pasujesz do tej roli.</p>
-      </header>
-      <div className="application-layout">
-        <ApplicationOfferPreview job={job} />
-        <form
-          noValidate
-          onSubmit={submit}
-          className="record-sheet application-form"
-          aria-labelledby="application-form-title"
-        >
-          <header className="application-form-intro">
-            <h2 id="application-form-title">Twoja aplikacja</h2>
-            <p>
-              Aplikujesz jako <strong>{person.name}</strong>.
-            </p>
-          </header>
-          <section className="application-form-section" aria-labelledby="application-cv-title">
-            <h3 id="application-cv-title">Twoje CV</h3>
-            <p className="application-help">Do aplikacji dołączymy CV z Twojego profilu.</p>
-            <CvAttachment
-              candidateId={person.id}
-              fallbackText={person.cv}
-              layout="row"
-              contextLabel="CV z Twojego profilu"
-            />
-          </section>
-          <section
-            ref={scopeSection}
-            className="application-form-section application-scope"
-            aria-labelledby="application-scope-title"
+    <section className="pp-root pp-page application-page">
+      <div className="container">
+        <nav aria-label="Powrót do oferty">
+          <ol className="breadcrumbs">
+            <li>
+              <Link to={`/oferty/${job.slug}`}>Wróć do oferty</Link>
+            </li>
+          </ol>
+        </nav>
+        <div className="page-head">
+          <div>
+            <h1>Aplikuj na ofertę</h1>
+            <p>Sprawdź ofertę i opowiedz, dlaczego pasujesz do tej roli.</p>
+          </div>
+        </div>
+        <div className="pp-apply-layout">
+          <ApplicationOfferPreview job={job} />
+          <form
+            noValidate
+            onSubmit={submit}
+            className="panel pp-apply-form"
+            aria-labelledby="application-form-title"
           >
-            <h3 id="application-scope-title">Mój zakres</h3>
-            {skipped ? (
-              <>
-                <p className="application-help">
-                  Pominięto kartę. Aplikacja zostanie wysłana bez karty „Mój zakres”.
-                </p>
-                <div className="scope-card-actions">
-                  <Button
-                    ref={skipToggle}
-                    type="button"
-                    variant="outline"
-                    disabled={submitted}
-                    onClick={() => {
-                      focusAfterSkip.current = true;
-                      setSkipped(false);
+            <div className="pp-apply-intro">
+              <h2 id="application-form-title">Twoja aplikacja</h2>
+              <p>
+                Aplikujesz jako <strong>{person.name}</strong>.
+              </p>
+            </div>
+            <section className="pp-apply-section" aria-labelledby="application-cv-title">
+              <h3 id="application-cv-title">Twoje CV</h3>
+              <p className="pp-apply-help">Do aplikacji dołączymy CV z Twojego profilu.</p>
+              <CvAttachment
+                candidateId={person.id}
+                fallbackText={person.cv}
+                layout="row"
+                contextLabel="CV z Twojego profilu"
+              />
+            </section>
+            <section
+              ref={scopeSection}
+              className="pp-apply-section"
+              aria-labelledby="application-scope-title"
+            >
+              <h3 id="application-scope-title">Mój zakres</h3>
+              {skipped ? (
+                <>
+                  <p className="pp-apply-help">
+                    Pominięto kartę. Aplikacja zostanie wysłana bez karty „Mój zakres”.
+                  </p>
+                  <div className="pp-form-actions">
+                    <button
+                      ref={skipToggle}
+                      type="button"
+                      className={ppButton({ variant: "secondary" })}
+                      disabled={submitted}
+                      onClick={() => {
+                        focusAfterSkip.current = true;
+                        setSkipped(false);
+                        setConsent(false);
+                      }}
+                    >
+                      Wypełnij kartę
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="pp-apply-help">
+                    Opisz jeden projekt i swój wkład. Pracodawca zobaczy tę kartę na górze
+                    zgłoszenia, przed Twoją odpowiedzią — dokładnie w tej formie, bez przepisywania.
+                    Wszystkie pola są opcjonalne.
+                  </p>
+                  {prefilledFromProfile && (
+                    <p className="pp-apply-help">
+                      Karta została wypełniona z Twojego profilu. Zmiany tutaj dotyczą tylko tej
+                      aplikacji, dopóki nie zapiszesz ich w profilu.
+                    </p>
+                  )}
+                  <ScopeCardEditor
+                    value={scopeCard}
+                    onChange={(value) => {
+                      started.current = true;
+                      setScopeCard(value);
                       setConsent(false);
                     }}
-                  >
-                    Wypełnij kartę
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="application-help">
-                  Opisz jeden projekt i swój wkład. Pracodawca zobaczy tę kartę na górze zgłoszenia,
-                  przed Twoją odpowiedzią — dokładnie w tej formie, bez przepisywania. Wszystkie
-                  pola są opcjonalne.
-                </p>
-                {prefilledFromProfile && (
-                  <p className="application-help">
-                    Karta została wypełniona z Twojego profilu. Zmiany tutaj dotyczą tylko tej
-                    aplikacji, dopóki nie zapiszesz ich w profilu.
-                  </p>
-                )}
-                <ScopeCardEditor
-                  value={scopeCard}
-                  onChange={(value) => {
+                    idPrefix="application-scope"
+                    disabled={submitted}
+                  />
+                  <div className="pp-form-actions">
+                    <button
+                      type="button"
+                      className={ppButton({ variant: "secondary" })}
+                      disabled={submitted}
+                      onClick={() => {
+                        if (run({ type: "scope_card", value: scopeCard })) {
+                          captureEvent("scope_card_saved", { source: "application" });
+                          setMessage("Karta „Mój zakres” została zapisana w profilu.");
+                        }
+                      }}
+                    >
+                      Zapisz kartę w profilu
+                    </button>
+                    <button
+                      ref={skipToggle}
+                      type="button"
+                      className="chip-clear pp-apply-skip"
+                      disabled={submitted}
+                      onClick={() => {
+                        started.current = true;
+                        focusAfterSkip.current = true;
+                        logEvent({ event: "scope_card_skipped", jobId: job.id });
+                        setSkipped(true);
+                        setConsent(false);
+                      }}
+                    >
+                      Pomiń kartę
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+            <section className="pp-apply-section" aria-label="Odpowiedź do aplikacji">
+              <div className={cn("field", answerInvalid && "is-error")}>
+                <label htmlFor="application-answer">Dlaczego pasujesz do tej roli?</label>
+                <textarea
+                  id="application-answer"
+                  disabled={submitted}
+                  ref={answerInput}
+                  required
+                  minLength={MIN_APPLICATION_ANSWER_LENGTH}
+                  maxLength={12000}
+                  rows={6}
+                  aria-invalid={answerInvalid || undefined}
+                  aria-describedby="application-answer-help"
+                  value={answer}
+                  onChange={(e) => {
                     started.current = true;
-                    setScopeCard(value);
+                    setAnswer(e.target.value);
                     setConsent(false);
                   }}
-                  idPrefix="application-scope"
-                  disabled={submitted}
                 />
-                <div className="scope-card-actions">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={submitted}
-                    onClick={() => {
-                      if (run({ type: "scope_card", value: scopeCard })) {
-                        captureEvent("scope_card_saved", { source: "application" });
-                        setMessage("Karta „Mój zakres” została zapisana w profilu.");
-                      }
-                    }}
-                  >
-                    Zapisz kartę w profilu
-                  </Button>
-                  <Button
-                    ref={skipToggle}
-                    type="button"
-                    variant="ghost"
-                    disabled={submitted}
-                    onClick={() => {
-                      started.current = true;
-                      focusAfterSkip.current = true;
-                      logEvent({ event: "scope_card_skipped", jobId: job.id });
-                      setSkipped(true);
-                      setConsent(false);
-                    }}
-                  >
-                    Pomiń kartę
-                  </Button>
-                </div>
-              </>
-            )}
-          </section>
-          <section
-            className="application-form-section application-answer"
-            aria-label="Odpowiedź do aplikacji"
-          >
-            <Field label="Dlaczego pasujesz do tej roli?">
-              <Textarea
-                disabled={submitted}
-                ref={answerInput}
-                required
-                minLength={MIN_APPLICATION_ANSWER_LENGTH}
-                maxLength={12000}
-                aria-invalid={answerInvalid || undefined}
-                aria-describedby="application-answer-help"
-                value={answer}
-                onChange={(e) => {
-                  started.current = true;
-                  setAnswer(e.target.value);
-                  setConsent(false);
-                }}
-              />
-            </Field>
-            <p
-              id="application-answer-help"
-              role={answerInvalid ? "alert" : undefined}
-              className={answerInvalid ? "error-message" : "text-sm text-muted-foreground"}
-            >
-              {answerInvalid
-                ? `Odpowiedź jest za krótka. Wpisz co najmniej ${MIN_APPLICATION_ANSWER_LENGTH} znaków (obecnie: ${answerLength}).`
-                : `Minimum ${MIN_APPLICATION_ANSWER_LENGTH} znaków. Obecnie: ${answerLength}.`}
-            </p>
-          </section>
-          <div className="application-form-section application-submit">
-            <label className="application-consent">
-              <Checkbox
-                id="application-consent"
-                disabled={submitted}
-                checked={consent}
-                onCheckedChange={(v) => setConsent(v)}
-                aria-invalid={consentInvalid || undefined}
-                aria-describedby={consentInvalid ? "application-consent-error" : undefined}
-                aria-label="Zatwierdzam treść i przesłanie aplikacji"
-              />
-              <span>
-                Zatwierdzam treść aplikacji i przesłanie profilu oraz przykładowego CV pracodawcy.
-              </span>
-            </label>
-            {consentInvalid && (
-              <p id="application-consent-error" className="error-message" role="alert">
-                Zatwierdź treść aplikacji i jej przesłanie pracodawcy.
+                <p
+                  id="application-answer-help"
+                  role={answerInvalid ? "alert" : undefined}
+                  className={answerInvalid ? "field-error" : "field-hint"}
+                >
+                  {answerInvalid
+                    ? `Odpowiedź jest za krótka. Wpisz co najmniej ${MIN_APPLICATION_ANSWER_LENGTH} znaków (obecnie: ${answerLength}).`
+                    : `Minimum ${MIN_APPLICATION_ANSWER_LENGTH} znaków. Obecnie: ${answerLength}.`}
+                </p>
+              </div>
+            </section>
+            <div className="pp-apply-section">
+              <label className="checkbox pp-apply-consent">
+                <input
+                  type="checkbox"
+                  id="application-consent"
+                  disabled={submitted}
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  aria-invalid={consentInvalid || undefined}
+                  aria-describedby={consentInvalid ? "application-consent-error" : undefined}
+                  aria-label="Zatwierdzam treść i przesłanie aplikacji"
+                />
+                <span>
+                  Zatwierdzam treść aplikacji i przesłanie profilu oraz przykładowego CV pracodawcy.
+                </span>
+              </label>
+              {consentInvalid && (
+                <p id="application-consent-error" className="field-error" role="alert">
+                  Zatwierdź treść aplikacji i jej przesłanie pracodawcy.
+                </p>
+              )}
+              <div className="pp-form-actions pp-apply-actions">
+                <button
+                  ref={sendButton}
+                  type="submit"
+                  disabled={submitted}
+                  className={ppButton({ className: "application-send" })}
+                >
+                  {submitted && <Icon name="check" />}
+                  {submitted ? "Wysłano!" : "Wyślij aplikację"}
+                </button>
+                <button
+                  type="button"
+                  disabled={submitted}
+                  className={ppButton({ variant: "secondary" })}
+                  onClick={() => {
+                    if (
+                      run({ type: "draft", jobId: job.id, notes, generated, answer, scopeCard })
+                    ) {
+                      captureEvent("application_draft_saved", {
+                        job_id: job.id,
+                        job_category: job.category,
+                      });
+                      setMessage("Szkic został zapisany.");
+                    }
+                  }}
+                >
+                  Zapisz szkic
+                </button>
+              </div>
+              <p role="status" className={submitted || !message ? "sr-only" : "pp-apply-status"}>
+                {submitted ? "Wysłano aplikację. Otwieramy listę Twoich aplikacji." : message}
               </p>
-            )}
-            <div className="application-actions">
-              <Button
-                ref={sendButton}
-                type="submit"
-                disabled={submitted}
-                className="application-send"
-              >
-                {submitted && <CheckCircle2 aria-hidden="true" />}
-                {submitted ? "Wysłano!" : "Wyślij aplikację"}
-              </Button>
-              <Button
-                type="button"
-                disabled={submitted}
-                variant="outline"
-                onClick={() => {
-                  if (run({ type: "draft", jobId: job.id, notes, generated, answer, scopeCard })) {
-                    captureEvent("application_draft_saved", {
-                      job_id: job.id,
-                      job_category: job.category,
-                    });
-                    setMessage("Szkic został zapisany.");
-                  }
-                }}
-              >
-                Zapisz szkic
-              </Button>
+              <p className="pp-apply-help">
+                Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.
+              </p>
             </div>
-            <p
-              role="status"
-              className={submitted || !message ? "sr-only" : "application-save-status"}
-            >
-              {submitted ? "Wysłano aplikację. Otwieramy listę Twoich aplikacji." : message}
-            </p>
-            <p className="application-help">
-              Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.
-            </p>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
       <ConfettiBurst origin={confettiOrigin} />
     </section>
@@ -663,49 +744,58 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         .toLocaleLowerCase("pl")
         .includes(query.toLocaleLowerCase("pl")),
   );
+  // Panel & Piksel list of records (screen recipe §10): search field, one `.card` per application with a status
+  // badge and score. The E1 `ScopeCardLines` element (visibility measurement) is rendered unchanged.
   return (
-    <>
-      <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
+    <div className="pp-root pp-app-page">
+      <div className="page-head">
+        <h1>{employer ? "Kandydaci" : "Moje aplikacje"}</h1>
+      </div>
       {params.has("wyslano") && (
-        <Notice>
-          <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
-        </Notice>
+        <div role="status" className="notice notice-success pp-page-notice">
+          <span className="notice-icon">
+            <Icon name="check" />
+          </span>
+          <p className="notice-body">Aplikacja została wysłana.</p>
+        </div>
       )}
-      <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </Field>
-      <div className="mt-6 space-y-4">
+      <div className="field pp-search-field">
+        <label htmlFor="applications-query">
+          {employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}
+        </label>
+        <input id="applications-query" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </div>
+      <div className="stack pp-records">
         {applications.length ? (
           applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                  >
-                    {employer ? a.candidateName : a.jobTitle}
-                  </Link>
-                  <p className="my-3 text-muted-foreground">
-                    {employer
-                      ? a.jobTitle
-                      : state.companies.find((x) => x.id === a.companyId)?.name}
-                  </p>
-                  <p>{stageLabels[a.stage]}</p>
+            <article className="card pp-record-card" key={a.id}>
+              <div className="card-body">
+                <div className="card-head">
+                  <h2>
+                    <Link to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}>
+                      {employer ? a.candidateName : a.jobTitle}
+                    </Link>
+                  </h2>
+                  <MatchScore score={a.score} />
                 </div>
-                <MatchScore score={a.score} />
+                <p className="card-sub">
+                  {employer ? a.jobTitle : state.companies.find((x) => x.id === a.companyId)?.name}
+                </p>
+                <StatusBadge tone={stageStatusTone[a.stage]}>{stageLabels[a.stage]}</StatusBadge>
+                {employer && employerSeesScopeCard(state, a.jobId) && (
+                  <ScopeCardLines application={a} />
+                )}
+                {employer && <p className="pp-record-summary">{a.summary}</p>}
               </div>
-              {employer && employerSeesScopeCard(state, a.jobId) && (
-                <ScopeCardLines application={a} />
-              )}
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
             </article>
           ))
         ) : (
-          <Empty>Brak aplikacji spełniających kryteria.</Empty>
+          <div className="empty">
+            <p>Brak aplikacji spełniających kryteria.</p>
+          </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 export function ApplicationDetail({ employer = false }: { employer?: boolean }) {

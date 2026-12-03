@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
-import { Button } from "@/components/ui/button";
 
 type RecordSection = { value: string; label: string; content: ReactNode };
 
+/** Panel & Piksel record sheet: `.panel` with `.tabs` (`role="tab"` + `aria-selected`, Base UI owns keyboard). */
 export function RecordSheet({
   label,
   sections,
@@ -23,21 +23,16 @@ export function RecordSheet({
   onValueChange?: (value: string) => void;
 }) {
   return (
-    <section className="record-sheet" aria-label={label}>
+    <section className="panel record-sheet" aria-label={label}>
       <h2 className="sr-only">{label}</h2>
       {lead && <div className="record-lead">{lead}</div>}
       <Tabs.Root
         defaultValue={sections[0]?.value}
         onValueChange={(value) => onValueChange?.(String(value))}
       >
-        <Tabs.List className="record-tabs" aria-label={label} activateOnFocus>
+        <Tabs.List className="tabs record-tabs" aria-label={label} activateOnFocus>
           {sections.map((section) => (
-            <Tabs.Tab
-              key={section.value}
-              value={section.value}
-              className="record-tab"
-              render={<Button variant="ghost" />}
-            >
+            <Tabs.Tab key={section.value} value={section.value}>
               {section.label}
             </Tabs.Tab>
           ))}
